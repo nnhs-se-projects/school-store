@@ -156,6 +156,9 @@ Lesson numbers follow the "finish lesson N" commits in se-ec-journal-app-next.
 - Typed collection getters live in `app/lib/db.ts`, e.g. `getItemsCollection()`
   returns `Collection<ItemDocument>`. This is the journal's `getEntriesCollection()`,
   one per collection.
+- Ids that come from a URL or a form go through `toObjectId(id)` in `db.ts`. It returns
+  `null` for a malformed id, so the fetch function returns `null` and the page calls
+  `notFound()` instead of crashing (problem 10).
 
 ### Writing data (`app/lib/actions/*.ts`)
 

@@ -203,7 +203,7 @@ and the re-check in `placeOrder` cover the cases that actually happened.
 
 `app/seed/route.ts` is the same idea as in the journal. It returns 403 when
 `NODE_ENV === 'production'`. Otherwise it:
-- clears the collections above
+- clears the collections above, except `staff` (so you stay an admin)
 - inserts `placeholder-data.ts`: about 6 items (sized and unsized, using images from
   `public/img`), 3 pickup windows over the next week, a few pending and completed
   orders for fake `@stu.naperville203.org` students, all four email templates, and the
@@ -218,7 +218,7 @@ The seed does **not** add staff. The developer adds their own email as an admin 
 Run it with:
 
 ```
-npx tsx scripts/migrate-from-legacy.ts --from <legacyDb> --to <newDb> [--dry-run] [--admin you@naperville203.org]
+npx tsx scripts/migrate-from-legacy.ts --from <legacyDb> --to <newDb> [--dry-run] [--force] [--admin you@naperville203.org]
 ```
 
 - It reads `MONGODB_URI` from `.env.local` for the cluster. `--from` and `--to` name
@@ -248,6 +248,11 @@ Conversions:
 | `times` | One `pickupWindows` document per array element. The day comes from `date` read in the store time zone (legacy dates are stored at noon, so this is safe) |
 | `adminemails`, `volunteeremails` | `staff` documents, with admin winning. `--admin` adds or ensures one admin |
 | `emailtexts` | Map the names as shown in the `emailTemplates` table above. Unknown names are reported |
+| `_id`s of items, orders and users | Kept, so references and item URLs still work |
+| `createdAt` (items, orders, users), `lastSignInAt` | The time inside the legacy `_id`. The legacy app didn't store them |
+| `orders.completedAt` | `null`: the legacy app didn't record when an order was checked off |
+| An order with no parseable period **and** no `pickupAt` | Its date at 12:00–12:30 PM, reported (one 2025 order stores `period: 4`, from before pickup times) |
+| Legacy collections the code doesn't use (e.g. `splashcontents`) | Not migrated; reported with their document counts |
 | Mongoose `__v` | Dropped |
 
 Cutover order (details in [phases.md](phases.md#phase-7--ec2-cutover-and-cleanup)):
