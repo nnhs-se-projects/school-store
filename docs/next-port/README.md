@@ -12,11 +12,11 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). The port has not started.
+Planning is done (2026-12-20). Phase 0 is in review (2026-12-21).
 
 | Phase | PR | Status |
 | --- | --- | --- |
-| 0. Scaffold the Next.js app, move Express to `legacy/` | | not started |
+| 0. Scaffold the Next.js app, move Express to `legacy/` | [#74](https://github.com/nnhs-se-projects/school-store/pull/74) | in review |
 | 1. Data layer, seed route, migration script | | not started |
 | 2. Auth, roles, layouts and navigation | | not started |
 | 3. Storefront: home, item, cart, checkout, my orders | | not started |
@@ -34,7 +34,7 @@ The details for each phase are in [phases.md](phases.md).
 | Who does the port | Claude, one phase per PR. Each PR goes into a long-lived `next-port` branch and the teacher reviews it. `next-port` merges into `main` at cutover (phase 7). |
 | Stack | Same versions as the journal app: `next` 16.2, `react` 19.2, TypeScript 5, Tailwind 4, `next-auth` 5 beta (Google), the `mongodb` 7 native driver, `zod` 3, `clsx`, `@heroicons/react`, `use-debounce`. Two packages are added: `nodemailer` (email) and `heic2any` (converts iPhone photos in the browser). `tsx` is a dev dependency for running scripts. |
 | Database access | The native `mongodb` driver, written in the journal app's style (typed collections, `fetchX()` functions, `toX()` converters). **No Mongoose.** We considered it and chose against it: students would have to learn a second data-access style, and Mongoose documents can't be passed to client components without `.lean()` and conversion. |
-| Existing data | Production data is kept. The new schema is cleaner (integer cents, real `Date` pickup times, one pickup window per document). A one-time migration script copies the legacy database into a **new** database and leaves the legacy one untouched, so we can roll back. See [data-model.md](data-model.md). |
+| Existing data | Production data is kept. The new schema is cleaner (integer cents, real `Date` pickup times, one pickup window per document). A one-time migration script copies the legacy database into a **new** database and leaves the legacy one untouched, so we can roll back. See [data-model.md](data-model.md). The legacy app only ever ran on the test server, so its data (the `test` database on the test server's Atlas cluster, where `MONGO_URI` names no database) is what "production data" means in these docs. |
 | Scope | Same features as today, plus fixes for the known problems listed in [route-map.md](route-map.md#known-problems-fixed-by-the-port): missing auth checks, trusting IDs and prices sent by the browser, non-atomic stock updates, order numbers that can collide, and others. |
 | UI | Tailwind throughout. The storefront (home, item, cart, checkout, my orders) keeps the Naperville North branding: navy `#002f55`, orange `#ff4800` and the Huskie mascot. Volunteer and admin pages move under `/dashboard`, laid out like the journal app (sidenav, cards, tables with search and pagination). |
 | Tests | No automated tests, to match the lessons. Each phase ends with a manual acceptance checklist in [phases.md](phases.md). |

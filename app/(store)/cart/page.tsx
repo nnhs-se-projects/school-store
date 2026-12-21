@@ -1,0 +1,25 @@
+import Link from 'next/link';
+import { Metadata } from 'next';
+import { lusitana } from '@/app/ui/fonts';
+
+export const metadata: Metadata = {
+  title: 'Cart',
+};
+
+export default function Page() {
+  return (
+    <main>
+      <h1 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>
+        Cart
+      </h1>
+      <p className="text-gray-600">Placeholder: built in phase 3 of the port.</p>
+      <ul className="mt-4 list-disc pl-6">
+        <li>
+          <Link href="/cart/checkout" className="text-blue-600 underline">
+            Checkout
+          </Link>
+        </li>
+      </ul>
+    </main>
+  );
+}

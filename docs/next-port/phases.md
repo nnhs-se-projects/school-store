@@ -33,7 +33,9 @@ Tasks:
    - `file-upload.js`, `webpack.config.js`
    - `package.json`, `package-lock.json`, `.eslintrc.json`, `.prettierignore`
 
-   `cd legacy && npm install && npm start` must still run it, with `legacy/.env`.
+   `cd legacy && npm install && npm start` must still run it, with `legacy/.env`, on
+   Node 24 or older (a legacy dependency, `buffer-equal-constant-time`, crashes on
+   Node 25+ because `SlowBuffer` was removed).
 3. Add the journal's config files at the root and adjust the names:
    - `package.json`: same dependency versions, plus `nodemailer`, `@types/nodemailer`,
      `heic2any` and `tsx`.
@@ -41,7 +43,9 @@ Tasks:
      `.gitignore`. Merge the `.gitignore`, and ignore `legacy/node_modules`.
    - `AGENTS.md`, plus `CLAUDE.md` containing `@AGENTS.md`.
    - `.vscode/` (launch, settings, extensions).
-4. Copy `legacy/assets/img/*` to `public/img/`.
+4. Copy the images the legacy views use (`Mascot.png`, `Store-Front-1440.jpg`) to
+   `public/img/`, and `Huskie-Box.png` to `app/icon.png` (the browser-tab icon). The
+   other files in `legacy/assets/img/` are unused.
 5. Create the root shell:
    - `app/layout.tsx`, with the metadata template `'%s | NNHS School Store'`.
    - `app/ui/global.css`, with Tailwind and the brand `@theme` tokens.
@@ -50,16 +54,20 @@ Tasks:
 6. Add a placeholder `page.tsx` for every page in
    [route-map.md](route-map.md#pages-get-routes-that-rendered-ejs), each just an `<h1>`.
    Add the two layouts (`(store)` and `dashboard`) with static links, so the whole URL
-   structure can be clicked through from day one.
+   structure can be clicked through from day one:
+   - `app/ui/store/header.tsx` and `footer.tsx`
+   - `app/ui/dashboard/sidenav.tsx` and `nav-links.tsx` (the journal's, with store links)
+   - `app/ui/app-logo.tsx`, used by the sidenav and the login page
+   - a placeholder `app/login/page.tsx`
 7. Add `.env.example` (see [environment variables](#environment-variables)).
 8. Add a short note at the top of `README.md`: "Port in progress — see docs/next-port/".
 
 Done when:
-- [ ] `npm install && npm run dev` serves `http://localhost:3000`, and every placeholder
+- [x] `npm install && npm run dev` serves `http://localhost:3000`, and every placeholder
       page in the route map loads from the nav.
-- [ ] `npm run lint` and `npm run build` pass.
-- [ ] The legacy app still starts from `legacy/` on port 8087.
-- [ ] `package.json` versions match se-ec-journal-app-next.
+- [x] `npm run lint` and `npm run build` pass.
+- [x] The legacy app still starts from `legacy/` on port 8087.
+- [x] `package.json` versions match se-ec-journal-app-next.
 
 ## Phase 1 — Data layer, seed, migration
 
@@ -86,7 +94,8 @@ Tasks:
 5. Write `scripts/migrate-from-legacy.ts` to the spec in
    [data-model.md](data-model.md#migration-script-scriptsmigrate-from-legacyts).
 6. Rehearse the migration:
-   1. Restore a `mongodump` of production into a scratch database on the dev cluster.
+   1. Restore a `mongodump` of the legacy data (the test server's `test` database) into
+      a scratch database on the dev cluster.
    2. Run the migration into `school-store-dev`.
    3. Review the report with the teacher.
 
@@ -115,15 +124,15 @@ Tasks:
    - `app/lib/data/staff.ts`: `fetchRoleForEmail`, `fetchStaff`.
    - `app/lib/session.ts`: `Role`, `ROLE_RANK`, `getCurrentUser()` (wrapped in React
      `cache()`), `requireRole()`.
-4. Build the store navigation:
+4. Make the store navigation (static since phase 0) role-aware:
    - `app/ui/store/header.tsx`: links by role; sign-in button or sign-out form; a
      `<details>` mobile menu.
-   - `app/ui/store/footer.tsx`.
-   - `(store)/layout.tsx`.
-5. Build the dashboard navigation:
-   - `app/ui/dashboard/sidenav.tsx`, `nav-links.tsx`: the journal's, with each link
-     tagged by its minimum role.
+   - `(store)/layout.tsx` passes the current user to the header.
+5. Make the dashboard navigation (static since phase 0) role-aware:
+   - `app/ui/dashboard/sidenav.tsx`, `nav-links.tsx`: tag each link with its minimum
+     role, and add the journal's sign-out button.
    - `dashboard/layout.tsx`, which calls `requireRole('volunteer')`.
+   - Replace the placeholder login page with the journal's `LoginForm`.
 6. Add `app/(store)/access-denied/page.tsx`.
 7. Put `requireRole('admin')` in each admin placeholder page now, so the gating is in
    place before those pages are built.
