@@ -1,0 +1,85 @@
+# Porting the School Store to Next.js
+
+## Why
+
+Software engineering students first work through the lessons in
+[se-ec-journal-app-next](https://github.com/NNHSComputerScience/se-ec-journal-app-next)
+(Next.js App Router, TypeScript, Tailwind, NextAuth, MongoDB). Some of them then
+build new features for this school store. This port rebuilds the store on that same
+stack, file layout and set of patterns. Students who finish the lessons should be
+able to open this repo, recognize how it works, and spend their time on features
+instead of learning a second architecture (the current Express + EJS + Mongoose app).
+
+## Status
+
+Planning is done (2026-12-20). The port has not started.
+
+| Phase | PR | Status |
+| --- | --- | --- |
+| 0. Scaffold the Next.js app, move Express to `legacy/` | | not started |
+| 1. Data layer, seed route, migration script | | not started |
+| 2. Auth, roles, layouts and navigation | | not started |
+| 3. Storefront: home, item, cart, checkout, my orders | | not started |
+| 4. Volunteer dashboard: orders, inventory, exports | | not started |
+| 5. Admin: items, pickup times, permissions, email templates | | not started |
+| 6. Pickup-reminder emails | | not started |
+| 7. EC2 cutover and cleanup | | not started |
+
+The details for each phase are in [phases.md](phases.md).
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Who does the port | Claude, one phase per PR. Each PR goes into a long-lived `next-port` branch and the teacher reviews it. `next-port` merges into `main` at cutover (phase 7). |
+| Stack | Same versions as the journal app: `next` 16.2, `react` 19.2, TypeScript 5, Tailwind 4, `next-auth` 5 beta (Google), the `mongodb` 7 native driver, `zod` 3, `clsx`, `@heroicons/react`, `use-debounce`. Two packages are added: `nodemailer` (email) and `heic2any` (converts iPhone photos in the browser). `tsx` is a dev dependency for running scripts. |
+| Database access | The native `mongodb` driver, written in the journal app's style (typed collections, `fetchX()` functions, `toX()` converters). **No Mongoose.** We considered it and chose against it: students would have to learn a second data-access style, and Mongoose documents can't be passed to client components without `.lean()` and conversion. |
+| Existing data | Production data is kept. The new schema is cleaner (integer cents, real `Date` pickup times, one pickup window per document). A one-time migration script copies the legacy database into a **new** database and leaves the legacy one untouched, so we can roll back. See [data-model.md](data-model.md). |
+| Scope | Same features as today, plus fixes for the known problems listed in [route-map.md](route-map.md#known-problems-fixed-by-the-port): missing auth checks, trusting IDs and prices sent by the browser, non-atomic stock updates, order numbers that can collide, and others. |
+| UI | Tailwind throughout. The storefront (home, item, cart, checkout, my orders) keeps the Naperville North branding: navy `#002f55`, orange `#ff4800` and the Huskie mascot. Volunteer and admin pages move under `/dashboard`, laid out like the journal app (sidenav, cards, tables with search and pagination). |
+| Tests | No automated tests, to match the lessons. Each phase ends with a manual acceptance checklist in [phases.md](phases.md). |
+| Hosting | AWS EC2. The app runs as one more pm2 app (fork mode, 1 instance) behind the existing nginx. MongoDB Atlas is used in production and in development, with separate databases. |
+| Item images | They stay in MongoDB, stored as binary rather than base64 text. A route handler serves them with cache headers, so pages stop inlining megabytes of base64. |
+| Pickup reminders | A route handler protected by a secret, which cron on the EC2 box calls every 5 minutes. The app no longer runs a `setInterval`. |
+| Email in development | Email is written to the console unless `EMAIL_MODE=send`, so a development database copied from production never emails real students. |
+
+## How to use these docs
+
+1. [architecture.md](architecture.md): read this first. It covers the target folder
+   layout, the conventions, which journal lesson each pattern comes from, and the few
+   patterns that go beyond the lessons (roles, email, reminders, images, XLSX).
+2. [route-map.md](route-map.md): every Express route, EJS view and browser script, and
+   what replaces it, plus the list of known problems the port fixes.
+3. [data-model.md](data-model.md): the collections, TypeScript types, indexes, the
+   inventory rules, time-zone rules, and the migration script spec.
+4. [phases.md](phases.md): the order of work, the tasks and files in each phase, and
+   the "done when" checklists.
+
+### Workflow for each phase
+
+1. Branch from `next-port` as `port/phase-N-short-name`.
+2. Before writing code, read the relevant guide in `node_modules/next/dist/docs/`
+   (as the journal app's `AGENTS.md` says, Next 16 differs from older versions).
+3. Build the phase. Port behavior from the matching files in `legacy/`.
+4. `npm run lint` and `npm run build` must pass.
+5. Work through the phase's acceptance checklist against the **development** Atlas
+   database. Run the legacy app side by side when comparing behavior.
+6. Open a PR into `next-port` that links the checklist, then update the status table above.
+
+## Open questions for the teacher
+
+- **Google OAuth client.** NextAuth needs a client *secret* as well as a client ID. The
+  current app only uses a client ID with Google Identity Services. We need one web
+  OAuth client with these redirect URIs:
+  `http://localhost:3000/api/auth/callback/google` and
+  `https://<production domain>/api/auth/callback/google`.
+- **The crontab entry and the pm2 ecosystem entry on EC2** (phases 6 and 7) need
+  someone with server access.
+- **The development database.** The recommendation is a separate Atlas database
+  (e.g. `school-store-dev`) filled by running the migration script against a copy of
+  production. Students would work against it, never against production.
+- **District staff ordering.** Today a teacher's `@naperville203.org` account can place
+  orders. In the port only `@stu.naperville203.org` accounts (plus volunteers and admins)
+  can. If staff should keep ordering, add a second allowed domain in `session.ts`.
+- **Trello stories.** Once the port lands, rewrite the open stories in terms of the new
+  architecture (pages, actions, data functions).
