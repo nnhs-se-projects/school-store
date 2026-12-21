@@ -12,11 +12,11 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). The port has not started.
+Planning is done (2026-12-20). Phase 0 is in review (2026-12-21).
 
 | Phase | PR | Status |
 | --- | --- | --- |
-| 0. Scaffold the Next.js app, move Express to `legacy/` | | not started |
+| 0. Scaffold the Next.js app, move Express to `legacy/` | | in review |
 | 1. Data layer, seed route, migration script | | not started |
 | 2. Auth, roles, layouts and navigation | | not started |
 | 3. Storefront: home, item, cart, checkout, my orders | | not started |

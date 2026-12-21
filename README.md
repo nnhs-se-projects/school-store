@@ -1,3 +1,9 @@
+> **Port in progress.** This app is being rebuilt with Next.js, following the
+> se-ec-journal-app-next lessons. See [docs/next-port/](docs/next-port/README.md) for the
+> plan and its status. Until the cutover, the Express app described below lives in
+> [`legacy/`](legacy/): run it with `cd legacy && npm install && npm start`
+> (Node 24 or older: one of its dependencies crashes on Node 25+).
+
 # School Store App
 
 # Description
@@ -49,13 +55,13 @@ Also, developers should contact a current admin (e.g. Mr. Callaghan or Mr. Schmi
 
 We have split up our route files into 5 different ones, they are disorganized but all work.
 
-- [`router.js`](/server/routes/router.js): GET routes for the homepage and admin pages
-- [`cart.js`](/server/routes/cart.js): All cart and order handling; cart adding and updating, order placing
-- [`inventory.js`](/server/routes/inventory.js): Most inventory management
-- [`size.js`](/server/routes/size.js): two routes for adding and deleting sizes
-- [`auth.js`](/server/routes/auth.js): google auth route
+- [`router.js`](/legacy/server/routes/router.js): GET routes for the homepage and admin pages
+- [`cart.js`](/legacy/server/routes/cart.js): All cart and order handling; cart adding and updating, order placing
+- [`inventory.js`](/legacy/server/routes/inventory.js): Most inventory management
+- [`size.js`](/legacy/server/routes/size.js): two routes for adding and deleting sizes
+- [`auth.js`](/legacy/server/routes/auth.js): google auth route
 
-There are also utility functions in [`/server/utils/`](/server/utils/) that are used in different routes.
+There are also utility functions in [`legacy/server/utils/`](/legacy/server/utils/) that are used in different routes.
 
 We have 3 roles for users that determine their clearance number: student, volunteer, and admin. A student is allowed to order items, a volunteer can check off orders in the manage inventory page, and the admins can add new items and adjust the inventory.
 

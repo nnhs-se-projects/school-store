@@ -30,6 +30,7 @@ Removed with the Express app: `express`, `express-session`, `ejs`, `mongoose`,
 ```
 app/
   layout.tsx                  root layout: fonts, global.css, metadata title template
+  icon.png                    browser-tab icon (the Huskie mascot)
   (store)/                    storefront route group; its layout has the store header and footer
     layout.tsx
     page.tsx                  home: item grid, pickup-hours calendar, first-visit splash
@@ -78,7 +79,7 @@ app/
     utils.ts                  formatCurrency, formatDateToLocal, generatePagination (from the journal)
     placeholder-data.ts       data for /seed
   ui/
-    global.css  fonts.ts  button.tsx  search.tsx  pagination.tsx  skeletons.tsx
+    global.css  fonts.ts  button.tsx  app-logo.tsx  search.tsx  pagination.tsx  skeletons.tsx
     store/        header.tsx, footer.tsx, item-card.tsx, item-grid.tsx, pickup-calendar.tsx,
                   splash-modal.tsx, add-to-cart-form.tsx
     cart/         cart-table.tsx, checkout-form.tsx, pickup-time-picker.tsx
@@ -90,7 +91,7 @@ app/
     permissions/  permissions-form.tsx
     emails/       templates-form.tsx
 auth.config.ts  auth.ts  proxy.ts  next.config.ts  eslint.config.mjs  tsconfig.json
-public/img/                   mascot and storefront photos (from legacy assets/img)
+public/img/                   mascot and storefront photo (from legacy assets/img)
 scripts/                      migrate-from-legacy.ts, send-test-reminder.ts
 legacy/                       the Express app, kept for reference until phase 7
 ```
@@ -187,8 +188,10 @@ input with `aria-describedby`. Row buttons (check off, delete, +/-) use
 
 ### Styling
 
-- Brand tokens go in `app/ui/global.css` with Tailwind 4's `@theme`: navy `#002f55`,
-  orange `#ff4800`, and a secondary blue `#01447a`, all taken from the legacy CSS.
+- Brand tokens go in `app/ui/global.css` with Tailwind 4's `@theme`, all taken from the
+  legacy CSS: `huskie-navy` `#002f55`, `huskie-blue` `#01447a`, `huskie-orange`
+  `#ff4800` and `huskie-orange-light` `#ff6a2e` (hover). Use them as `bg-huskie-navy`,
+  `text-huskie-orange` and so on.
 - The storefront uses the brand colors. The dashboard uses the journal's neutral
   gray/blue palette.
 - File names are kebab-case (`orders-table.tsx`) and components are PascalCase.
