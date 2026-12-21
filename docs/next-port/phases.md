@@ -94,7 +94,8 @@ Tasks:
 5. Write `scripts/migrate-from-legacy.ts` to the spec in
    [data-model.md](data-model.md#migration-script-scriptsmigrate-from-legacyts).
 6. Rehearse the migration:
-   1. Restore a `mongodump` of production into a scratch database on the dev cluster.
+   1. Restore a `mongodump` of the legacy data (the test server's `test` database) into
+      a scratch database on the dev cluster.
    2. Run the migration into `school-store-dev`.
    3. Review the report with the teacher.
 
