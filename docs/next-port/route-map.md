@@ -163,7 +163,7 @@ These are in today's code. The port fixes each one in the phase listed above.
 20. **Email.** The sender address is hardcoded. A development copy of the database
     emails real students. The port uses `EMAIL_USER` and `EMAIL_MODE=log` in development.
 21. **The student check is a bare suffix match.** `domain.endsWith("naperville203.org")`
-    accepts student accounts (`@stu.naperville203.org`), district staff accounts
-    (`@naperville203.org`), and any other domain ending in those letters, such as
-    `notnaperville203.org`. The port compares the domain to `stu.naperville203.org`
-    exactly.
+    accepts student accounts (`@stu.naperville203.org`) and teacher accounts
+    (`@naperville203.org`), as intended, but also any other domain ending in those
+    letters, such as `notnaperville203.org`. The port compares the domain to each of
+    `stu.naperville203.org` and `naperville203.org` exactly.

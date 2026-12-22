@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { fetchRoleForEmail } from '@/app/lib/data/staff';
-import { hasRole, Role, STUDENT_EMAIL_DOMAIN } from '@/app/lib/roles';
+import { hasRole, ORDERING_EMAIL_DOMAINS, Role } from '@/app/lib/roles';
 
 export type CurrentUser = {
   email: string;
@@ -26,7 +26,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   const staffRole = await fetchRoleForEmail(email);
   const domain = email.slice(email.lastIndexOf('@') + 1);
-  const role = staffRole ?? (domain === STUDENT_EMAIL_DOMAIN ? 'student' : 'visitor');
+  const role = staffRole ?? (ORDERING_EMAIL_DOMAINS.includes(domain) ? 'student' : 'visitor');
   return { email, name: session?.user?.name ?? email, role };
 });
 

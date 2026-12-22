@@ -11,7 +11,7 @@ all of these hold:
 When comparing behavior, run the legacy app from `legacy/` alongside.
 
 Roles used in the checklists:
-- a **student** account (`@stu.naperville203.org`)
+- a **student** account (`@stu.naperville203.org`, or a teacher's `@naperville203.org`)
 - a **visitor** account (personal Gmail)
 - a **volunteer**
 - an **admin**
@@ -122,7 +122,7 @@ Tasks:
 2. Upsert `users` in the NextAuth `signIn` callback (email lowercased, `lastSignInAt`).
 3. Add role lookups:
    - `app/lib/data/staff.ts`: `fetchRoleForEmail`, `fetchStaff`.
-   - `app/lib/roles.ts`: `Role`, `ROLE_RANK`, `hasRole()`, `STUDENT_EMAIL_DOMAIN`.
+   - `app/lib/roles.ts`: `Role`, `ROLE_RANK`, `hasRole()`, `ORDERING_EMAIL_DOMAINS`.
    - `app/lib/session.ts`: `getCurrentUser()` (wrapped in React `cache()`),
      `requireRole()`.
 4. Make the store navigation (static since phase 0) role-aware:
@@ -204,22 +204,26 @@ Tasks:
 8. Port the contact and team pages. Ask the teacher what the contact page should say.
 
 Done when:
-- [ ] The home page shows items with images, prices as `$12.50`, and the pickup
+- [x] The home page shows items with images, prices as `$12.50`, and the pickup
       calendar with working ◀ ▶. The splash shows once per browser.
-- [ ] View page source: no `data:image` anywhere.
-- [ ] Item page: the quantity choices respect stock minus pending orders. A size with
+- [x] View page source: no `data:image` anywhere.
+- [x] Item page: the quantity choices respect stock minus pending orders. A size with
       none available is disabled. `/items/not-an-id` gives a 404 page.
-- [ ] As a student, add two sizes to the cart, change a quantity, remove one, and check
+- [x] As a student, add two sizes to the cart, change a quantity, remove one, and check
       out with a slot and a note:
-  - [ ] the confirmation page shows the order number
-  - [ ] the console (`EMAIL_MODE=log`) shows the student and store emails
-  - [ ] the cart is empty
-- [ ] In a second window, as admin, lower stock below a quantity already in the cart:
-      the cart shows a warning and checkout refuses.
-- [ ] "My orders": the new order is listed. Change its pickup to another valid slot,
+  - [x] the confirmation page shows the order number
+  - [x] the console (`EMAIL_MODE=log`) shows the student and store emails
+  - [x] the cart is empty
+- [x] In a second window, as admin, lower stock below a quantity already in the cart:
+      the cart shows a warning and checkout refuses. (Stock was lowered in the database;
+      the admin page comes in phase 4.)
+- [x] "My orders": the new order is listed. Change its pickup to another valid slot,
       then cancel it. A completed order shows under Previous and can't be changed.
-- [ ] As a visitor, the cart and checkout actions are refused, even when called by
+- [x] As a visitor, the cart and checkout actions are refused, even when called by
       replaying the request with the browser dev tools.
+
+  (Checked in headless Chrome with a fake student's session cookie. The phase 3 PR lists
+  each step.)
 
 ## Phase 4 — Volunteer dashboard
 

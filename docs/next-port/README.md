@@ -12,14 +12,14 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). Phases 0 and 1 are merged; phase 2 is in review (2026-12-21).
+Planning is done (2026-12-20). Phases 0–2 are merged; phase 3 is in review (2026-12-21).
 
 | Phase | PR | Status |
 | --- | --- | --- |
 | 0. Scaffold the Next.js app, move Express to `legacy/` | [#74](https://github.com/nnhs-se-projects/school-store/pull/74) | done |
 | 1. Data layer, seed route, migration script | [#75](https://github.com/nnhs-se-projects/school-store/pull/75) | done |
-| 2. Auth, roles, layouts and navigation | [#76](https://github.com/nnhs-se-projects/school-store/pull/76) | in review |
-| 3. Storefront: home, item, cart, checkout, my orders | | not started |
+| 2. Auth, roles, layouts and navigation | [#76](https://github.com/nnhs-se-projects/school-store/pull/76) | done |
+| 3. Storefront: home, item, cart, checkout, my orders | [#77](https://github.com/nnhs-se-projects/school-store/pull/77) | in review |
 | 4. Volunteer dashboard: orders, inventory, exports | | not started |
 | 5. Admin: items, pickup times, permissions, email templates | | not started |
 | 6. Pickup-reminder emails | | not started |
@@ -79,8 +79,13 @@ The details for each phase are in [phases.md](phases.md).
   as the legacy `test` database, filled by the migration script. Students work against
   it. Visiting `/seed` replaces its data with placeholders; run the migration again with
   `--force` to bring the real data back.
-- **District staff ordering.** Today a teacher's `@naperville203.org` account can place
-  orders. In the port only `@stu.naperville203.org` accounts (plus volunteers and admins)
-  can. If staff should keep ordering, add a second allowed domain in `session.ts`.
+- **District staff ordering** (decided). Teachers can order: `@naperville203.org` and
+  `@stu.naperville203.org` accounts both get the `student` role (`ORDERING_EMAIL_DOMAINS`
+  in `roles.ts`), as in the legacy app, but only on an exact domain match.
+- **Contact page** (decided). The store's address and email, the store hours and the
+  pickup calendar.
+- **Pickup windows in development.** The legacy data has none. Phase 3 testing added
+  10:30 AM–12:00 PM windows on weekdays from 2026-12-14 to 2027-01-11 to
+  `school-store-dev`; the admin page (phase 5) replaces them.
 - **Trello stories.** Once the port lands, rewrite the open stories in terms of the new
   architecture (pages, actions, data functions).

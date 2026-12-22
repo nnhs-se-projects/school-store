@@ -116,10 +116,10 @@ type StaffDocument = { _id: string /* lowercased email */; role: 'volunteer' | '
 ```
 
 The permissions page still shows two lists (volunteers, admins). If an email appears in
-both, admin wins. Students are not stored here: they are recognized by email domain
-(`STUDENT_EMAIL_DOMAIN = 'stu.naperville203.org'`). The part of the email after `@` must
-equal it exactly; a suffix match would also accept `@naperville203.org` staff accounts and
-any look-alike domain ending in the same letters.
+both, admin wins. Students and teachers are not stored here: they are recognized by email
+domain (`ORDERING_EMAIL_DOMAINS = ['stu.naperville203.org', 'naperville203.org']` in
+`roles.ts`). The part of the email after `@` must equal one of them exactly; a suffix match
+would also accept look-alike domains such as `notstu.naperville203.org`.
 
 ### `emailTemplates`
 

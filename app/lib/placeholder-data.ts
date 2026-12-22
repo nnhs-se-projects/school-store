@@ -3,7 +3,8 @@
 // counted from the day you seed, so there are always upcoming pickup times;
 // /seed turns them into real Dates with app/lib/pickup.ts. The emails use the
 // word "placeholder" so they are unlikely to belong to a real student.
-import { ONE_SIZE } from '@/app/lib/definitions';
+import { EMAIL_TEMPLATE_IDS, ONE_SIZE } from '@/app/lib/definitions';
+import { DEFAULT_EMAIL_TEMPLATES } from '@/app/lib/email';
 
 // `image` is a file in public/img, or null for an item without a photo.
 const items = [
@@ -144,46 +145,10 @@ const orders = [
   },
 ];
 
-// The templates the legacy store uses. The tokens in angle brackets are
-// replaced when an email is sent.
-const emailTemplates = [
-  {
-    _id: 'orderConfirmationStudent' as const,
-    body: `Thank you for your order, <student name>!
-
-Please bring CASH as well as your student ID to the school store to pay for your order at your designated date and period.
-
-<full order>
-
-We appreciate your business!`,
-  },
-  {
-    _id: 'orderConfirmationStore' as const,
-    body: `New order received!
-
-<full order>
-
-Please check the order panel for more details.`,
-  },
-  {
-    _id: 'orderCancellation' as const,
-    body: `<student name>
-
-We regret to inform you that your pick up time slot is no longer available. We apologize for the inconvenience, please reorder the item(s) and select a new pick up time. We appreciate your business.
-
-Original Order Items:
-<order items>`,
-  },
-  {
-    _id: 'pickupReminder' as const,
-    body: `Hi <student name>,
-
-This is a reminder that your order will be ready for pickup tomorrow.
-
-<full order>
-
-Thank you!`,
-  },
-];
+// The default email templates (the legacy store's text).
+const emailTemplates = EMAIL_TEMPLATE_IDS.map((id) => ({
+  _id: id,
+  body: DEFAULT_EMAIL_TEMPLATES[id],
+}));
 
 export { items, users, pickupWindows, orders, emailTemplates };

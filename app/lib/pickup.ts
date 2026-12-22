@@ -122,9 +122,35 @@ const timeFormatter = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
+// "1:00 PM – 1:30 PM". Accepts Dates or ISO strings.
+export function formatTimeRange(start: Date | string, end: Date | string): string {
+  return `${timeFormatter.format(new Date(start))} – ${timeFormatter.format(new Date(end))}`;
+}
+
+// "Wed, May 13". Accepts a Date, an ISO string or a "YYYY-MM-DD" store day.
+export function formatDay(day: Date | string): string {
+  const date = typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
+    ? storeDateTimeToDate(day, 12 * 60)
+    : new Date(day);
+  return dayFormatter.format(date);
+}
+
 // "Wed, May 13, 1:00 PM – 1:30 PM". Accepts Dates or ISO strings.
 export function formatPickup(start: Date | string, end: Date | string): string {
-  const startDate = new Date(start);
-  const endDate = new Date(end);
-  return `${dayFormatter.format(startDate)}, ${timeFormatter.format(startDate)} – ${timeFormatter.format(endDate)}`;
+  return `${formatDay(start)}, ${formatTimeRange(start, end)}`;
+}
+
+// 0 for Sunday through 6 for Saturday.
+export function weekdayOf(ymd: string): number {
+  const { year, month, day } = parseYmd(ymd);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+// Students can pick up from tomorrow through this many days from today.
+export const ORDER_DAYS_AHEAD = 14;
+
+// The first and last store days a new order (or a changed pickup) can use.
+export function orderablePickupDays(now: Date = new Date()) {
+  const today = storeToday(now);
+  return { from: addDays(today, 1), to: addDays(today, ORDER_DAYS_AHEAD) };
 }

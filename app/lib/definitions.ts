@@ -7,9 +7,13 @@
 // picker when an item has only this size.
 export const ONE_SIZE = 'N/A';
 
+// The most of one item size a cart can hold, as on the legacy item page.
+export const MAX_PER_CART_LINE = 10;
+
 export type ItemSize = {
   name: string;
   stock: number; // units on hand; see "Inventory rules" in docs/next-port/data-model.md
+  available: number; // stock minus units in pending orders: what can still be ordered
 };
 
 export type Item = {
@@ -44,6 +48,33 @@ export type Order = {
   pickupEnd: string;
   createdAt: string;
   completedAt: string | null;
+};
+
+// One line of the signed-in user's cart, with the item's current details.
+export type CartLine = {
+  itemId: string;
+  size: string;
+  quantity: number;
+  name: string; // the item's current name ('' if it was deleted)
+  priceCents: number; // the item's current price
+  imageUrl: string | null;
+  available: number; // for this size; the cart itself doesn't reserve anything
+  // 'removed': the item or size no longer exists. 'reduced': fewer are
+  // available than are in the cart. Checkout is blocked while any line has one.
+  problem: 'removed' | 'reduced' | null;
+};
+
+// A 30-minute pickup slot, and the slots offered on one day.
+export type PickupSlot = {
+  start: string; // ISO string; this is the value forms send
+  end: string;
+  label: string; // "9:00 AM – 9:30 AM"
+};
+
+export type PickupDay = {
+  ymd: string; // "2027-01-12"
+  label: string; // "Tue, Jan 12"
+  slots: PickupSlot[];
 };
 
 export type PickupWindow = {
