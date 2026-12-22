@@ -1,11 +1,13 @@
 import { Metadata } from 'next';
 import { lusitana } from '@/app/ui/fonts';
+import { requireRole } from '@/app/lib/session';
 
 export const metadata: Metadata = {
   title: 'Edit item',
 };
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
+  await requireRole('admin');
   const params = await props.params;
   const id = params.id;
 
