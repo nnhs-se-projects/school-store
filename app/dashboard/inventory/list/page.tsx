@@ -1,11 +1,14 @@
 import { Metadata } from 'next';
 import { lusitana } from '@/app/ui/fonts';
+import { requireRole } from '@/app/lib/session';
 
 export const metadata: Metadata = {
   title: 'Inventory list',
 };
 
-export default function Page() {
+export default async function Page() {
+  await requireRole('volunteer');
+
   return (
     <main>
       <h1 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>

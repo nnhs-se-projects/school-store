@@ -122,8 +122,9 @@ Tasks:
 2. Upsert `users` in the NextAuth `signIn` callback (email lowercased, `lastSignInAt`).
 3. Add role lookups:
    - `app/lib/data/staff.ts`: `fetchRoleForEmail`, `fetchStaff`.
-   - `app/lib/session.ts`: `Role`, `ROLE_RANK`, `getCurrentUser()` (wrapped in React
-     `cache()`), `requireRole()`.
+   - `app/lib/roles.ts`: `Role`, `ROLE_RANK`, `hasRole()`, `STUDENT_EMAIL_DOMAIN`.
+   - `app/lib/session.ts`: `getCurrentUser()` (wrapped in React `cache()`),
+     `requireRole()`.
 4. Make the store navigation (static since phase 0) role-aware:
    - `app/ui/store/header.tsx`: links by role; sign-in button or sign-out form; a
      `<details>` mobile menu.
@@ -131,23 +132,29 @@ Tasks:
 5. Make the dashboard navigation (static since phase 0) role-aware:
    - `app/ui/dashboard/sidenav.tsx`, `nav-links.tsx`: tag each link with its minimum
      role, and add the journal's sign-out button.
-   - `dashboard/layout.tsx`, which calls `requireRole('volunteer')`.
+   - `dashboard/layout.tsx` reads the role for the links. Every dashboard page calls
+     `requireRole('volunteer')` (layouts don't re-render on navigation, so they can't
+     guard pages).
    - Replace the placeholder login page with the journal's `LoginForm`.
 6. Add `app/(store)/access-denied/page.tsx`.
-7. Put `requireRole('admin')` in each admin placeholder page now, so the gating is in
-   place before those pages are built.
+7. Put `requireRole('admin')` in each admin placeholder page now, and
+   `requireRole('student')` in the cart and "My orders" placeholders, so the gating is
+   in place before those pages are built.
 
 Done when:
 - [ ] Signed out: the storefront loads. `/dashboard`, `/cart` and `/orders` redirect to
       `/login` and come back after sign-in.
-- [ ] Student account: the Cart and My orders links show. `/dashboard` shows Access
+- [x] Student account: the Cart and My orders links show. `/dashboard` shows Access
       denied.
-- [ ] Visitor account: no Cart link (or one that explains why). `/cart` shows Access
+- [x] Visitor account: no Cart link (or one that explains why). `/cart` shows Access
       denied.
-- [ ] Add the student's email as a volunteer in Atlas, then reload **without signing
+- [x] Add the student's email as a volunteer in Atlas, then reload **without signing
       out**: dashboard links appear. Admin links stay hidden, and `/dashboard/items`
       shows Access denied.
-- [ ] Admin: all links show.
+- [x] Admin: all links show.
+
+  (Checked with test session cookies signed with `AUTH_SECRET`, for fake emails. The
+  boxes below need a real Google sign-in.)
 - [ ] Sign out returns to `/` signed out.
 - [ ] A `users` document is created on first sign-in and not duplicated on the second.
 

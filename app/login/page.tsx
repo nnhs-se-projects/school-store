@@ -1,7 +1,7 @@
-import Link from 'next/link';
+import { Suspense } from 'react';
 import { Metadata } from 'next';
 import AppLogo from '@/app/ui/app-logo';
-import { lusitana } from '@/app/ui/fonts';
+import LoginForm from '@/app/ui/login-form';
 
 export const metadata: Metadata = {
   title: 'Log in',
@@ -16,14 +16,9 @@ export default function LoginPage() {
             <AppLogo />
           </div>
         </div>
-        {/* Phase 2 replaces this with the journal's LoginForm (Google sign-in). */}
-        <div className="flex-1 rounded-lg bg-gray-50 px-6 pb-4 pt-8">
-          <h1 className={`${lusitana.className} mb-3 text-2xl`}>Log in</h1>
-          <p className="text-gray-600">Placeholder: Google sign-in is added in phase 2.</p>
-          <Link href="/" className="mt-4 inline-block text-blue-600 underline">
-            Back to the store
-          </Link>
-        </div>
+        <Suspense>
+          <LoginForm />
+        </Suspense>
       </div>
     </main>
   );

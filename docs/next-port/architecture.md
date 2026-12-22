@@ -67,6 +67,7 @@ app/
     mongodb.ts                MongoClient singleton (copied from the journal)
     db.ts                     document types + typed collection getters
     definitions.ts            the types the UI uses (serializable: string ids, ISO dates, cents)
+    roles.ts                  Role, ROLE_RANK, hasRole(), STUDENT_EMAIL_DOMAIN (no server code, so client components can use it)
     session.ts                getCurrentUser(), requireRole()
     data/                     reads, one file per area: items.ts, orders.ts, cart.ts,
                               pickup-windows.ts, staff.ts, email-templates.ts, stats.ts
@@ -223,15 +224,23 @@ ending in `naperville203.org` can order (see [route-map.md](route-map.md#known-p
 - **`auth.config.ts`, `auth.ts` and `proxy.ts`** have the same shape as in the journal.
   `authorized()` requires sign-in for `/dashboard`, `/cart` and `/orders`, and leaves
   every other page public.
-- **The session holds identity only** (email, name, Google id). On first sign-in a
-  NextAuth `signIn` callback upserts the `users` document.
+- **The session holds identity only** (email, name, Google id). The NextAuth `signIn`
+  callback in `auth.ts` refuses emails Google hasn't verified (roles come from the
+  email), then upserts the `users` document. A refused or failed sign-in returns to
+  `/login?error=…`, which shows a message.
 - **The role is looked up per request, not stored in the JWT.** `getCurrentUser()` in
   `app/lib/session.ts` calls `auth()`, then `fetchRoleForEmail()`, and is wrapped in
   React `cache()` so this happens once per request. Permission changes therefore take
   effect immediately. Today they only take effect at the next login.
-- **`requireRole(minRole)`** redirects to `/login?callbackUrl=…` when the user is signed
-  out, and to `/access-denied` when the role is too low. Every protected page **and
-  every action** calls it.
+- **`requireRole(minRole)`** redirects to `/login` when the user is signed out, and to
+  `/access-denied` when the role is too low. Every protected page **and every action**
+  calls it. (`proxy.ts` has already sent signed-out users to
+  `/login?callbackUrl=…` for `/dashboard`, `/cart` and `/orders`.)
+- **Layouts don't check access.** Next's authentication guide warns that layouts don't
+  re-render on every navigation. The `(store)` and `dashboard` layouts only call
+  `getCurrentUser()` to choose which links to show; each page calls `requireRole()`.
+- The role ranks and `hasRole()` live in `app/lib/roles.ts`, which has no server code,
+  so the dashboard's client-side nav links can filter by role too.
 - **Hiding a link is not security.** The Next.js data-security guide
   (`node_modules/next/dist/docs/01-app/02-guides/data-security.md`) explains that
   actions can be called without the UI. That is exactly how today's unprotected routes

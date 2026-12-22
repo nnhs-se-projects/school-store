@@ -12,24 +12,25 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
+import { hasRole, Role } from '@/app/lib/roles';
 
-// Map of links to display in the side navigation.
-// Phase 2 tags each link with the minimum role that can see it.
-const links = [
-  { name: 'Home', href: '/dashboard', icon: HomeIcon },
-  { name: 'Orders', href: '/dashboard/orders', icon: ClipboardDocumentListIcon },
-  { name: 'Inventory', href: '/dashboard/inventory', icon: ArchiveBoxIcon },
-  { name: 'Items', href: '/dashboard/items', icon: TagIcon },
-  { name: 'Pickup times', href: '/dashboard/pickup-times', icon: CalendarDaysIcon },
-  { name: 'Permissions', href: '/dashboard/permissions', icon: UserGroupIcon },
-  { name: 'Emails', href: '/dashboard/emails', icon: EnvelopeIcon },
+// Map of links to display in the side navigation. Each link shows only to
+// users with at least `minRole`; the pages themselves call requireRole().
+const links: { name: string; href: string; icon: typeof HomeIcon; minRole: Role }[] = [
+  { name: 'Home', href: '/dashboard', icon: HomeIcon, minRole: 'volunteer' },
+  { name: 'Orders', href: '/dashboard/orders', icon: ClipboardDocumentListIcon, minRole: 'volunteer' },
+  { name: 'Inventory', href: '/dashboard/inventory', icon: ArchiveBoxIcon, minRole: 'volunteer' },
+  { name: 'Items', href: '/dashboard/items', icon: TagIcon, minRole: 'admin' },
+  { name: 'Pickup times', href: '/dashboard/pickup-times', icon: CalendarDaysIcon, minRole: 'admin' },
+  { name: 'Permissions', href: '/dashboard/permissions', icon: UserGroupIcon, minRole: 'admin' },
+  { name: 'Emails', href: '/dashboard/emails', icon: EnvelopeIcon, minRole: 'admin' },
 ];
 
-export default function NavLinks() {
+export default function NavLinks({ role }: { role: Role }) {
   const pathname = usePathname();
   return (
     <>
-      {links.map((link) => {
+      {links.filter((link) => hasRole(role, link.minRole)).map((link) => {
         const LinkIcon = link.icon;
         return (
           <Link
