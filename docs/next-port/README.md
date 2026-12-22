@@ -18,7 +18,7 @@ Planning is done (2026-12-20). Phases 0 and 1 are merged; phase 2 is in review (
 | --- | --- | --- |
 | 0. Scaffold the Next.js app, move Express to `legacy/` | [#74](https://github.com/nnhs-se-projects/school-store/pull/74) | done |
 | 1. Data layer, seed route, migration script | [#75](https://github.com/nnhs-se-projects/school-store/pull/75) | done |
-| 2. Auth, roles, layouts and navigation | | in review |
+| 2. Auth, roles, layouts and navigation | [#76](https://github.com/nnhs-se-projects/school-store/pull/76) | in review |
 | 3. Storefront: home, item, cart, checkout, my orders | | not started |
 | 4. Volunteer dashboard: orders, inventory, exports | | not started |
 | 5. Admin: items, pickup times, permissions, email templates | | not started |
