@@ -4,6 +4,31 @@
 > [`legacy/`](legacy/): run it with `cd legacy && npm install && npm start`
 > (Node 24 or older: one of its dependencies crashes on Node 25+).
 
+## Pickup reminders (new app)
+
+Students get a reminder email the day before their pickup. The new app doesn't run a
+timer; instead, cron on the server calls a protected route every 5 minutes, and the route
+sends whatever reminders are due.
+
+1. Put a long random `CRON_SECRET` in the app's environment file
+   (`.env.production.local` on the server), e.g. from `openssl rand -hex 24`.
+2. Save the header in a file only the cron user can read, so the secret doesn't show up
+   in the process list:
+
+   ```
+   echo "Authorization: Bearer <CRON_SECRET>" > ~/.school-store-cron-header
+   chmod 600 ~/.school-store-cron-header
+   ```
+3. Add this line with `crontab -e` (use the port the app runs on):
+
+   ```
+   */5 * * * * curl -fsS -X POST -H @$HOME/.school-store-cron-header http://127.0.0.1:8087/api/cron/pickup-reminders > /dev/null
+   ```
+
+To check a template or the email settings, send one reminder by hand:
+`npx tsx scripts/send-test-reminder.ts --orderNumber=<number>` (or `--email=<address>`).
+Like the app, it prints the email unless `EMAIL_MODE=send`.
+
 # School Store App
 
 # Description

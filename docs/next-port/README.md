@@ -12,7 +12,7 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). Phases 0–4 are merged; phase 5 is in review (2026-12-21).
+Planning is done (2026-12-20). Phases 0–5 are merged; phase 6 is in review (2026-12-22).
 
 | Phase | PR | Status |
 | --- | --- | --- |
@@ -21,8 +21,8 @@ Planning is done (2026-12-20). Phases 0–4 are merged; phase 5 is in review (20
 | 2. Auth, roles, layouts and navigation | [#76](https://github.com/nnhs-se-projects/school-store/pull/76) | done |
 | 3. Storefront: home, item, cart, checkout, my orders | [#77](https://github.com/nnhs-se-projects/school-store/pull/77) | done |
 | 4. Volunteer dashboard: orders, inventory, exports | [#78](https://github.com/nnhs-se-projects/school-store/pull/78) | done |
-| 5. Admin: items, pickup times, permissions, email templates | [#79](https://github.com/nnhs-se-projects/school-store/pull/79) | in review |
-| 6. Pickup-reminder emails | | not started |
+| 5. Admin: items, pickup times, permissions, email templates | [#79](https://github.com/nnhs-se-projects/school-store/pull/79) | done |
+| 6. Pickup-reminder emails | [#80](https://github.com/nnhs-se-projects/school-store/pull/80) | in review |
 | 7. EC2 cutover and cleanup | | not started |
 
 The details for each phase are in [phases.md](phases.md).

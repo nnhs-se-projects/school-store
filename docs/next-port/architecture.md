@@ -75,6 +75,7 @@ app/
                               items.ts, inventory.ts, pickup-windows.ts, permissions.ts,
                               email-templates.ts, auth.ts
     email.ts                  transporter, template substitution, send functions
+    reminders.ts              sendDueReminders(), used by the cron route
     xlsx.ts                   XLSX writer (ported from legacy exportXLSX.js)
     pickup.ts                 store time zone, slot generation, wall-clock <-> Date helpers
     utils.ts                  formatCurrency, formatDateToLocal, generatePagination (from the journal)
@@ -280,11 +281,17 @@ today any address ending in `naperville203.org` can order (see
 - A `POST` handler that returns `401` unless the request carries
   `Authorization: Bearer ${CRON_SECRET}`.
 - It does what legacy `runOrderReminderCheck()` did: it finds pending orders where
-  `reminderAt <= now < pickupStart` and `reminderSentAt` is not set, sends each one a
-  reminder, then sets `reminderSentAt` with a conditional update. Running it twice
-  therefore never sends two emails.
+  `reminderAt <= now < pickupStart` and `reminderSentAt` is not set, and sends each one a
+  reminder. The logic is `sendDueReminders()` in `app/lib/reminders.ts`.
+- Each order is **claimed before it is emailed**: a conditional update sets
+  `reminderSentAt` only while it is still empty, and only the run that wins sends. So
+  two runs at once never send two emails. If Gmail fails, the claim is released and the
+  next run tries again. (The legacy code sent first and marked it afterwards.)
+- The secret is compared with `timingSafeEqual`. Without `CRON_SECRET` set, the route
+  refuses every request.
 - It returns `{ checked, sent }` as JSON.
-- A crontab entry on EC2 calls it every 5 minutes (see [phases.md](phases.md#phase-6--pickup-reminders)).
+- A crontab entry on EC2 calls it every 5 minutes. The README shows the line; it reads
+  the header from a file so the secret isn't visible in the process list.
 - **Why not a `setInterval` inside the app** (legacy `server.js`, or Next's
   `instrumentation.ts`)? It is invisible, it starts twice under hot reload, and it
   can't be triggered by hand. A route handler is a pattern students already know from
