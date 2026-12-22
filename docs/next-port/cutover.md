@@ -4,6 +4,11 @@ Step-by-step commands for moving the EC2 server from the legacy Express app to t
 Next.js app. Run them in a terminal on the server unless a step says otherwise. Replace
 anything in `<angle brackets>`.
 
+**Which server:** the legacy store runs on the **dev server** (pm2 name
+`schoolStoreDev`), so the cutover happens there: the new app replaces it on the same
+port and domain. Moving to the production server later is a separate, shorter step; see
+[Moving to the production server](#moving-to-the-production-server-later).
+
 **What stays untouched, so you can roll back:** the legacy app's folder and pm2 entry
 (only stopped), and its `test` database (the migration only reads it). The new app gets
 its own folder and its own database.
@@ -38,7 +43,12 @@ In the Google Cloud console, open the OAuth client in `.env.local`
 
 Measured on a Mac: the running app uses about 250 MB, but `next build` peaked at
 about 1.8 GB across its processes. Without swap, the build would be killed (exit code
-137) or would squeeze the other pm2 apps. Add 2 GB of swap once:
+137) or would squeeze the other pm2 apps.
+
+On the dev server (2026-12-22): 957 MiB total, 287 MiB available, no swap, no
+out-of-memory kills. The legacy store uses about 73 MB. Swapping it for the new app
+(about 250 MB) leaves roughly 100 MiB free: enough for a dev server, with swap as the
+cushion. Add 2 GB of swap once:
 
 ```
 free -h
@@ -222,6 +232,26 @@ pm2 reload school-store
 
 After a deploy, a page that was already open may need a reload before its forms work
 again.
+
+## Moving to the production server later
+
+When the store is ready for everyone, run the same app on the production server, against
+the same `school-store` database:
+
+1. **Memory first.** On 2026-12-22 the production server had 146 MiB available, no swap,
+   and three out-of-memory kills in its log (the latest on Dec 22) before the store was
+   added. Add swap and resize it to 2 GB (e.g. t3.small) before deploying.
+2. Steps 4–7 above on that server (Node, clone, `.env.production.local`, build). Use the
+   same `MONGODB_URI`, a free port (`sudo ss -ltnp` shows what's taken) in
+   `ecosystem.config.cjs`, and the same `CRON_SECRET` or a new one.
+3. nginx: a new `server` block for the store's production domain (the snippet in step 7
+   of the cutover), with an HTTPS certificate, e.g. from certbot.
+4. Google: add `https://<production domain>/api/auth/callback/google` to the OAuth
+   client's redirect URIs.
+5. `pm2 start ecosystem.config.cjs && pm2 save`, install the cron line there, and smoke
+   test.
+6. Remove the cron line on the dev server (only one server should send reminders), then
+   stop the app there or point the dev server at `school-store-dev`.
 
 ## After a week without problems
 
