@@ -20,7 +20,7 @@ Planning is done (2026-12-20). Phases 0–3 are merged; phase 4 is in review (20
 | 1. Data layer, seed route, migration script | [#75](https://github.com/nnhs-se-projects/school-store/pull/75) | done |
 | 2. Auth, roles, layouts and navigation | [#76](https://github.com/nnhs-se-projects/school-store/pull/76) | done |
 | 3. Storefront: home, item, cart, checkout, my orders | [#77](https://github.com/nnhs-se-projects/school-store/pull/77) | done |
-| 4. Volunteer dashboard: orders, inventory, exports | | in review |
+| 4. Volunteer dashboard: orders, inventory, exports | [#78](https://github.com/nnhs-se-projects/school-store/pull/78) | in review |
 | 5. Admin: items, pickup times, permissions, email templates | | not started |
 | 6. Pickup-reminder emails | | not started |
 | 7. EC2 cutover and cleanup | | not started |
