@@ -67,7 +67,7 @@ app/
     mongodb.ts                MongoClient singleton (copied from the journal)
     db.ts                     document types + typed collection getters
     definitions.ts            the types the UI uses (serializable: string ids, ISO dates, cents)
-    roles.ts                  Role, ROLE_RANK, hasRole(), STUDENT_EMAIL_DOMAIN (no server code, so client components can use it)
+    roles.ts                  Role, ROLE_RANK, hasRole(), ORDERING_EMAIL_DOMAINS (no server code, so client components can use it)
     session.ts                getCurrentUser(), requireRole()
     data/                     reads, one file per area: items.ts, orders.ts, cart.ts,
                               pickup-windows.ts, staff.ts, email-templates.ts, stats.ts
@@ -212,14 +212,15 @@ and confined to one place so students can use it without having to understand al
 | --- | --- | --- |
 | `guest` | not signed in | browse the store and item pages |
 | `visitor` | signed in with a non-district Google account | the same as guest (the cart link explains why they can't order) |
-| `student` | signed in with an `@stu.naperville203.org` address | cart, checkout, "My orders" |
+| `student` | signed in with an `@stu.naperville203.org` (student) or `@naperville203.org` (teacher) address | cart, checkout, "My orders" |
 | `volunteer` | email is in the staff list as a volunteer | everything above, plus the dashboard: orders, check-off, inventory, exports |
 | `admin` | email is in the staff list as an admin | everything, plus items, pickup times, permissions, email templates |
 
 The roles are ranked, so `requireRole('volunteer')` also admits admins. A volunteer or
-admin with a non-district address can still order, as today. District staff accounts
-(`@naperville203.org`) are visitors unless they are in the staff list; today any address
-ending in `naperville203.org` can order (see [route-map.md](route-map.md#known-problems-fixed-by-the-port), problem 21).
+admin with a non-district address can still order, as today. As in the legacy app, the
+`student` role includes teachers; the name is the legacy one. Domains must match exactly:
+today any address ending in `naperville203.org` can order (see
+[route-map.md](route-map.md#known-problems-fixed-by-the-port), problem 21).
 
 - **`auth.config.ts`, `auth.ts` and `proxy.ts`** have the same shape as in the journal.
   `authorized()` requires sign-in for `/dashboard`, `/cart` and `/orders`, and leaves

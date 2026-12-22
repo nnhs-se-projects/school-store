@@ -2,7 +2,7 @@
 // These are the shapes actually stored in MongoDB (ObjectId, Date, Binary).
 // The data functions in app/lib/data/ convert them to the UI types in
 // definitions.ts, so raw documents never reach a component.
-import { Binary, Db, ObjectId } from 'mongodb';
+import { Binary, ClientSession, Db, ObjectId } from 'mongodb';
 import client from '@/app/lib/mongodb';
 import { EmailTemplateId, OrderStatus, StaffRole } from '@/app/lib/definitions';
 
@@ -107,6 +107,20 @@ export async function getEmailTemplatesCollection() {
 
 export async function getCountersCollection() {
   return (await getDb()).collection<CounterDocument>('counters');
+}
+
+// Run several writes as one transaction: either all of them happen or none
+// do. Pass `{ session }` to every database call inside `work`.
+export async function withTransaction<T>(
+  work: (session: ClientSession) => Promise<T>,
+): Promise<T> {
+  await client.connect();
+  const session = client.startSession();
+  try {
+    return await session.withTransaction(() => work(session));
+  } finally {
+    await session.endSession();
+  }
 }
 
 // Turn an id from a URL or a form into an ObjectId. Returns null for anything

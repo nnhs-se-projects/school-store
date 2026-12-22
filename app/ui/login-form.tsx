@@ -19,8 +19,9 @@ export default function LoginForm() {
           Please log in to continue.
         </h1>
         <p className="mb-4 text-sm text-gray-500">
-          Students: sign in with your @stu.naperville203.org Google account to place
-          orders. Volunteers and admins: sign in with the account the store has on file.
+          Sign in with your district Google account (@stu.naperville203.org or
+          @naperville203.org) to place orders. Volunteers and admins: use the account the
+          store has on file.
         </p>
         <input type="hidden" name="redirectTo" value={callbackUrl} />
         <Button className="mt-4 w-full">

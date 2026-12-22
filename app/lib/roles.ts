@@ -8,15 +8,20 @@
 export const ROLE_RANK = {
   guest: 0, // not signed in
   visitor: 1, // signed in with any other Google account
-  student: 2, // signed in with a STUDENT_EMAIL_DOMAIN account
+  student: 2, // signed in with a district account (ORDERING_EMAIL_DOMAINS): students and teachers
   volunteer: 3, // on the staff list as a volunteer
   admin: 4, // on the staff list as an admin
 } as const;
 
 export type Role = keyof typeof ROLE_RANK;
 
-// Only accounts whose email ends in exactly "@stu.naperville203.org" are students.
-export const STUDENT_EMAIL_DOMAIN = 'stu.naperville203.org';
+// Accounts whose email domain is exactly one of these get the "student" role,
+// which can order. As in the legacy app, that includes teachers. A suffix match
+// would also accept look-alike domains such as "notstu.naperville203.org".
+export const ORDERING_EMAIL_DOMAINS = [
+  'stu.naperville203.org', // students
+  'naperville203.org', // teachers and staff
+];
 
 // Whether `role` has at least `minRole`. Roles are ranked, so an admin passes a
 // 'volunteer' check.

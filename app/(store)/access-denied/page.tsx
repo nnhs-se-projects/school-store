@@ -3,7 +3,6 @@ import { Metadata } from 'next';
 import { lusitana } from '@/app/ui/fonts';
 import { getCurrentUser } from '@/app/lib/session';
 import { signOutAndSwitchAccount } from '@/app/lib/actions/auth';
-import { STUDENT_EMAIL_DOMAIN } from '@/app/lib/roles';
 
 export const metadata: Metadata = {
   title: 'Access denied',
@@ -15,7 +14,8 @@ export default async function Page() {
 
   let explanation = 'Please sign in to continue.';
   if (user?.role === 'visitor') {
-    explanation = `Only student accounts (@${STUDENT_EMAIL_DOMAIN}) can order from the store. If you have one, sign in with it instead.`;
+    explanation =
+      'Only district accounts can order from the store: @stu.naperville203.org for students and @naperville203.org for teachers. If you have one, sign in with it instead.';
   } else if (user?.role === 'student') {
     explanation = 'That page is for school store volunteers and admins.';
   } else if (user?.role === 'volunteer') {
