@@ -24,7 +24,7 @@ server steps are in [cutover.md](cutover.md).
 | 4. Volunteer dashboard: orders, inventory, exports | [#78](https://github.com/nnhs-se-projects/school-store/pull/78) | done |
 | 5. Admin: items, pickup times, permissions, email templates | [#79](https://github.com/nnhs-se-projects/school-store/pull/79) | done |
 | 6. Pickup-reminder emails | [#80](https://github.com/nnhs-se-projects/school-store/pull/80) | done |
-| 7. EC2 cutover and cleanup | | prepared; cutover not started |
+| 7. EC2 cutover and cleanup | [#81](https://github.com/nnhs-se-projects/school-store/pull/81) (prep) | prepared; cutover not started |
 
 The details for each phase are in [phases.md](phases.md).
 
