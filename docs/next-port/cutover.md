@@ -235,8 +235,13 @@ again.
 
 ## Moving to the production server later
 
-When the store is ready for everyone, run the same app on the production server, against
-the same `school-store` database:
+Students use the dev server until other people start using an app; then it moves to
+the production server. When the store is ready for everyone, run the same app on the
+production server, against the same `school-store` database:
+
+0. **Decide about test data.** Orders placed while the store was on the dev server move
+   with the database. Delete the test ones (Completed orders → remove, or in Atlas), or
+   keep them as history.
 
 1. **Memory first.** On 2026-12-22 the production server had 146 MiB available, no swap,
    and three out-of-memory kills in its log (the latest on Dec 22) before the store was
