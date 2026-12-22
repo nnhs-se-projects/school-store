@@ -186,6 +186,13 @@ These are the legacy semantics, written down so they stay correct.
 - **Cancelling or deleting a pending order** frees the reservation. `stock` doesn't
   change.
 - **Deleting a completed order** removes history only. `stock` doesn't change.
+- **Items and sizes in pending orders stay put.** An item can't be deleted, and a size
+  can't be renamed or removed, while a pending order contains it; otherwise the order
+  would lose track of it and check-off couldn't take it out of stock. Deleting an item
+  also removes it from every cart.
+- **Changing or deleting a pickup window** never touches stock. Pending orders that no
+  longer fit in any window that day are cancelled (and emailed) only after the admin
+  confirms the exact list.
 
 At this store's volume, two students could still race for the last unit, because
 availability is computed and not locked. That is acceptable. The check-off transaction

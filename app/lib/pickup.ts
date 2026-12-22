@@ -84,6 +84,11 @@ export function addDays(ymd: string, days: number): string {
     .slice(0, 10);
 }
 
+// 570 -> "09:30", the format of <input type="time">.
+export function minutesToTimeString(minutes: number): string {
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+}
+
 // "09:30" -> 570. Returns null for anything that isn't a 24-hour HH:MM time.
 export function timeStringToMinutes(time: string): number | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
@@ -144,6 +149,14 @@ export function formatPickup(start: Date | string, end: Date | string): string {
 export function weekdayOf(ymd: string): number {
   const { year, month, day } = parseYmd(ymd);
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+// The 14 store days a pickup calendar shows: this week's Sunday, moved by
+// `offset` two-week steps (the pages' ?offset=).
+export function calendarDays(offset: number, now: Date = new Date()): string[] {
+  const today = storeToday(now);
+  const firstDay = addDays(today, -weekdayOf(today) + offset * 14);
+  return Array.from({ length: 14 }, (_, i) => addDays(firstDay, i));
 }
 
 // Students can pick up from tomorrow through this many days from today.

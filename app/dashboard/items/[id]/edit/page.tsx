@@ -1,6 +1,9 @@
+import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { lusitana } from '@/app/ui/fonts';
 import { requireRole } from '@/app/lib/session';
+import { fetchItemById } from '@/app/lib/data/items';
+import Breadcrumbs from '@/app/ui/breadcrumbs';
+import ItemForm from '@/app/ui/items/item-form';
 
 export const metadata: Metadata = {
   title: 'Edit item',
@@ -10,13 +13,21 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   await requireRole('admin');
   const params = await props.params;
   const id = params.id;
+  const item = await fetchItemById(id);
+
+  if (!item) {
+    notFound();
+  }
 
   return (
     <main>
-      <h1 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>
-        Edit item {id}
-      </h1>
-      <p className="text-gray-600">Placeholder: built in phase 5 of the port.</p>
+      <Breadcrumbs
+        breadcrumbs={[
+          { label: 'Items', href: '/dashboard/items' },
+          { label: 'Edit Item', href: `/dashboard/items/${id}/edit`, active: true },
+        ]}
+      />
+      <ItemForm item={item} />
     </main>
   );
 }

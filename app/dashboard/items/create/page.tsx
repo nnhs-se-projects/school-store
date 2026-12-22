@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
-import { lusitana } from '@/app/ui/fonts';
 import { requireRole } from '@/app/lib/session';
+import Breadcrumbs from '@/app/ui/breadcrumbs';
+import ItemForm from '@/app/ui/items/item-form';
 
 export const metadata: Metadata = {
   title: 'Create item',
@@ -11,10 +12,13 @@ export default async function Page() {
 
   return (
     <main>
-      <h1 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>
-        Create item
-      </h1>
-      <p className="text-gray-600">Placeholder: built in phase 5 of the port.</p>
+      <Breadcrumbs
+        breadcrumbs={[
+          { label: 'Items', href: '/dashboard/items' },
+          { label: 'Create Item', href: '/dashboard/items/create', active: true },
+        ]}
+      />
+      <ItemForm />
     </main>
   );
 }
