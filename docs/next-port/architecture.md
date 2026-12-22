@@ -93,8 +93,10 @@ app/
     permissions/  permissions-form.tsx
     emails/       templates-form.tsx
 auth.config.ts  auth.ts  proxy.ts  next.config.ts  eslint.config.mjs  tsconfig.json
+ecosystem.config.cjs          pm2 settings for the EC2 server (no secrets)
 public/img/                   mascot and storefront photo (from legacy assets/img)
-scripts/                      migrate-from-legacy.ts, send-test-reminder.ts
+scripts/                      migrate-from-legacy.ts, send-test-reminder.ts, check-production.ts,
+                              load-env.ts (scripts read .env.production.local or .env.local)
 legacy/                       the Express app, kept for reference until phase 7
 ```
 

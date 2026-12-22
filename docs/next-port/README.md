@@ -12,7 +12,8 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). Phases 0–5 are merged; phase 6 is in review (2026-12-22).
+Planning is done (2026-12-20). Phases 0–6 are merged (2026-12-22). Phase 7 is prepared: the
+server steps are in [cutover.md](cutover.md).
 
 | Phase | PR | Status |
 | --- | --- | --- |
@@ -22,8 +23,8 @@ Planning is done (2026-12-20). Phases 0–5 are merged; phase 6 is in review (20
 | 3. Storefront: home, item, cart, checkout, my orders | [#77](https://github.com/nnhs-se-projects/school-store/pull/77) | done |
 | 4. Volunteer dashboard: orders, inventory, exports | [#78](https://github.com/nnhs-se-projects/school-store/pull/78) | done |
 | 5. Admin: items, pickup times, permissions, email templates | [#79](https://github.com/nnhs-se-projects/school-store/pull/79) | done |
-| 6. Pickup-reminder emails | [#80](https://github.com/nnhs-se-projects/school-store/pull/80) | in review |
-| 7. EC2 cutover and cleanup | | not started |
+| 6. Pickup-reminder emails | [#80](https://github.com/nnhs-se-projects/school-store/pull/80) | done |
+| 7. EC2 cutover and cleanup | | prepared; cutover not started |
 
 The details for each phase are in [phases.md](phases.md).
 
@@ -68,13 +69,17 @@ The details for each phase are in [phases.md](phases.md).
 
 ## Open questions for the teacher
 
-- **Google OAuth client.** NextAuth needs a client *secret* as well as a client ID. The
-  current app only uses a client ID with Google Identity Services. We need one web
-  OAuth client with these redirect URIs:
-  `http://localhost:3000/api/auth/callback/google` and
-  `https://<production domain>/api/auth/callback/google`.
-- **The crontab entry and the pm2 ecosystem entry on EC2** (phases 6 and 7) need
-  someone with server access.
+- **Google OAuth client** (development done). Before cutover, add
+  `https://<production domain>/api/auth/callback/google` as a redirect URI, and make sure
+  the consent screen is published ("In production"), or students can't sign in. Google
+  sign-in doesn't work from a phone to a development Mac, so phone testing waits for the
+  server.
+- **Production database name.** [cutover.md](cutover.md) uses `school-store` (on the same
+  cluster as the legacy `test` database). Change it there if you prefer another name.
+- **Server work** (phase 7) is the teacher's: swap on the 1 GB instance, the pm2 entry,
+  nginx if needed, and the crontab line. Every command is in [cutover.md](cutover.md).
+- **Still to check by hand:** an XLSX export in Excel (Google Sheets and Numbers are
+  done), and an item photo uploaded straight from an iPhone (after the cutover).
 - **The development database** (decided). `school-store-dev`, on the same Atlas cluster
   as the legacy `test` database, filled by the migration script. Students work against
   it. Visiting `/seed` replaces its data with placeholders; run the migration again with

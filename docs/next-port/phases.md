@@ -346,6 +346,11 @@ Done when:
 **Goal:** the Next.js app serves production on the migrated data, and the legacy code
 is gone.
 
+The exact commands for everything below are in [cutover.md](cutover.md). Prepared in the
+repo: `ecosystem.config.cjs`, `scripts/check-production.ts` (checks settings, the
+database and the Gmail login without printing secrets), and scripts that read
+`.env.production.local` on the server.
+
 Preparation (before cutover day):
 1. Google Cloud console: create a web OAuth client with the redirect URIs listed in
    [README.md](README.md#open-questions-for-the-teacher), and record its client ID and
@@ -353,7 +358,9 @@ Preparation (before cutover day):
 2. EC2:
    - Check `node -v` is ≥ 20.9 (Next 16 requires it).
    - Check there's enough memory for `next build` alongside the other pm2 apps. Add
-     swap if the instance has 1 GB or less.
+     swap if the instance has 1 GB or less. (Measured: the running app uses about
+     250 MB; `next build` peaked at about 1.8 GB across its processes. With 1 GB of
+     RAM, add 2 GB of swap.)
 3. Write `ecosystem.config.cjs` at the repo root. It is committed and holds no secrets;
    the secrets live in `.env.production.local` on the server:
 
@@ -383,8 +390,8 @@ Cutover runbook:
 1. Announce a short downtime outside store hours.
 2. Take an Atlas snapshot or `mongodump` of the production database.
 3. `pm2 stop <legacy app name>`.
-4. `npx tsx scripts/migrate-from-legacy.ts --from <prod db> --to <new prod db> --admin <teacher email>`.
-   Read the report.
+4. `npx tsx scripts/migrate-from-legacy.ts --from test --to school-store`. Read the
+   report. Then run `npx tsx scripts/check-production.ts`.
 5. Put the new database name in `MONGODB_URI` in `.env.production.local`.
 6. Run `npm ci && npm run build && pm2 start ecosystem.config.cjs && pm2 save`.
 7. Install the crontab line from phase 6 (see "Pickup reminders" in the root README).
