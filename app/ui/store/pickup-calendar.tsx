@@ -4,12 +4,12 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { fetchPickupWindows } from '@/app/lib/data/pickup-windows';
 import {
   addDays,
+  calendarDays,
   dateToStoreParts,
   formatDay,
   formatTimeRange,
   storeDateTimeToDate,
   storeToday,
-  weekdayOf,
 } from '@/app/lib/pickup';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -19,6 +19,7 @@ export const CALENDAR_MAX_OFFSET = 1;
 
 // Two weeks of pickup times, starting on this week's Sunday. `offset` moves the
 // calendar by two weeks at a time (from the page's ?offset=), as in the legacy app.
+// The storefront, the contact page and the admin's pickup-times page use it.
 export default async function PickupCalendar({
   offset,
   basePath,
@@ -27,8 +28,8 @@ export default async function PickupCalendar({
   basePath: string;
 }) {
   const today = storeToday();
-  const firstDay = addDays(today, -weekdayOf(today) + offset * 14);
-  const days = Array.from({ length: 14 }, (_, i) => addDays(firstDay, i));
+  const days = calendarDays(offset);
+  const firstDay = days[0];
 
   const windows = await fetchPickupWindows(
     storeDateTimeToDate(firstDay, 0),

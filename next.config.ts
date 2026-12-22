@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // Item photos are resized in the browser to well under 2 MB; this leaves room
+      // for the rest of the form. nginx's client_max_body_size must be at least this.
+      bodySizeLimit: "3mb",
+    },
+  },
   images: {
     // next/image may only optimize these local paths.
     localPatterns: [

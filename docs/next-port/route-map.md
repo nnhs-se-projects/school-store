@@ -54,10 +54,9 @@ Legacy paths below are relative to `legacy/` once phase 0 has moved the Express 
 | `PUT /:id` (sets `quantity`, a field that doesn't exist) | Removed | — | 0 | 1, 18 |
 | `POST /size/addSize/:id`, `DELETE /size/deleteSize/:id/:size` (no client calls them) | Removed. The sizes editor in the item form covers this | — | 0 | 1, 18 |
 | `POST /setTimes` | `pickupWindows.createPickupWindow(formData)` | admin | 5 | |
-| `POST /editTime` | `pickupWindows.updatePickupWindow(windowId, prevState, formData)` and `deletePickupWindow(windowId, prevState, formData)`. If orders would be affected, they return `{ conflicts }` so the form can show the affected orders and a "Change anyway" button that resubmits with `confirm=true` | admin | 5 | 7, 13 |
-| `POST /editTime/override` | The same actions with `confirm=true`: cancel the affected pending orders and email the students | admin | 5 | 7 |
-| `POST /setPermissions/volunteers`, `POST /setVolunteers` | `permissions.saveVolunteers(formData)` | admin | 5 | 19 |
-| `POST /setPermissions/admins`, `POST /setAdmins` | `permissions.saveAdmins(formData)` | admin | 5 | 19 |
+| `POST /editTime` | `pickupWindows.updatePickupWindow(windowId, prevState, formData)` and `deletePickupWindow(windowId, prevState, formData)`. If orders would be affected, they return `{ conflicts }` so the form can show the affected orders and a "Change anyway" button that resubmits with `confirm=true` and the ids of the orders shown | admin | 5 | 7, 13 |
+| `POST /editTime/override` | The same actions with `confirm=true`: cancel the affected pending orders and email the students. They refuse if the affected orders are no longer exactly the ones the admin saw | admin | 5 | 7 |
+| `POST /setPermissions/volunteers`, `POST /setVolunteers`, `POST /setPermissions/admins`, `POST /setAdmins` | `permissions.savePermissions(formData)`: one form with both lists, saved in one transaction | admin | 5 | 19 |
 | `POST /editEmail` | `emailTemplates.saveEmailTemplates(formData)` | admin | 5 | |
 
 ## JSON and file endpoints (→ route handlers or server components)

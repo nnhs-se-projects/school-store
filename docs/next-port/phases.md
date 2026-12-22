@@ -264,8 +264,8 @@ Done when:
 - [x] Clicking + then − twice quickly on inventory ends at the right number. Stock
       never goes below 0.
 - [ ] Both XLSX exports open in Excel and Google Sheets. One item has `&` in its name.
-      (They open in Python's openpyxl and macOS Quick Look, with `&` and `<` intact;
-      Excel and Google Sheets still to check.)
+      (Google Sheets: checked by the teacher. They also open in Python's openpyxl and
+      macOS Quick Look, with `&` and `<` intact. Excel not checked yet.)
 - [x] As a student, `/api/export/orders` shows Access denied, and the
       `checkOffOrder` action is refused.
 - [x] The print preview of the inventory list shows no nav and no buttons.
@@ -294,25 +294,26 @@ Tasks:
      change. Stock is not touched.
 3. Build permissions: two textareas (volunteers, admins) with one email per line or
    comma-separated. Validate the emails, remove duplicates, lowercase them, and refuse
-   an empty admin list.
+   an empty admin list (and removing your own admin access).
 4. Build email templates: four textareas with token help (`<student name>`,
    `<full order>`, `<order items>`) and the `saveEmailTemplates` action.
 
 Done when:
-- [ ] Create a sized item with an iPhone HEIC photo and an unsized item with a PNG.
-      Both show correctly on the storefront.
-- [ ] Edit the price, rename a size and replace the image. The storefront updates and
+- [x] Create a sized item with an iPhone HEIC photo and an unsized item with a PNG.
+      Both show correctly on the storefront. (The HEIC was made with macOS `sips`; a
+      photo straight from an iPhone is still worth one try.)
+- [x] Edit the price, rename a size and replace the image. The storefront updates and
       the new image appears (the URL changes).
-- [ ] Deleting an item that is in a pending order is refused with a message. Deleting an
+- [x] Deleting an item that is in a pending order is refused with a message. Deleting an
       item that isn't in one works.
-- [ ] Add a window tomorrow. It appears at checkout as 30-minute slots.
-- [ ] Shorten a window that has a pending order. The conflict screen lists that student.
+- [x] Add a window tomorrow. It appears at checkout as 30-minute slots.
+- [x] Shorten a window that has a pending order. The conflict screen lists that student.
       "Change anyway" cancels the order, logs the email, and leaves stock unchanged.
-- [ ] Permissions: add a volunteer, and that account gets dashboard access on its next
+- [x] Permissions: add a volunteer, and that account gets dashboard access on its next
       page load. Saving an empty admin list is refused.
-- [ ] Edit the confirmation template and place an order. The logged email uses the new
+- [x] Edit the confirmation template and place an order. The logged email uses the new
       text with the tokens filled in.
-- [ ] As a volunteer, every admin page and admin action is refused.
+- [x] As a volunteer, every admin page and admin action is refused.
 
 ## Phase 6 — Pickup reminders
 

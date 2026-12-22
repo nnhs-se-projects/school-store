@@ -179,6 +179,12 @@ Forms use `useActionState(action, initialState)` and show field errors under eac
 input with `aria-describedby`. Row buttons (check off, delete, +/-) use
 `action.bind(null, id)` inside a small `<form>`, like the journal's `DeleteEntry`.
 
+**React sends the form's fields, not the clicked button's.** A `<button name="x"
+value="y">` that submits a form action does not add `x=y` to the `FormData`, as a plain
+HTML form would. To send a flag from one button, give it its own `formAction` that sets
+the field: `formAction={(formData) => { formData.set('confirm', 'true'); action(formData); }}`
+(the pickup-times "Change anyway" button does this).
+
 **Bound arguments come from the browser.** The values passed to `.bind()` are sent in
 the request as plain JSON (for example `["<itemId>","Blue",-1]`), so anyone can change
 them. Validate them in the action exactly like form fields: `adjustStock` accepts only
