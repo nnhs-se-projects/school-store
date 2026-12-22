@@ -61,6 +61,7 @@ export function toOrder(doc: OrderDocument): Order {
     pickupEnd: doc.pickupEnd.toISOString(),
     createdAt: doc.createdAt.toISOString(),
     completedAt: doc.completedAt ? doc.completedAt.toISOString() : null,
+    late: doc.status === 'pending' && doc.pickupEnd.getTime() < Date.now(),
   };
 }
 
@@ -90,5 +91,88 @@ export async function fetchMyOrderByNumber(email: string, orderNumber: number): 
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch the order.');
+  }
+}
+
+// How many orders make up "a page" when paginating.
+export const ITEMS_PER_PAGE = 6;
+
+// Escape characters that mean something in a regular expression, so a search
+// for "(" or "." matches those characters literally.
+function escapeRegex(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Orders with this status whose name or email contains `query`, or whose
+// order number is `query`. An empty query matches every order.
+function buildFilter(status: OrderDocument['status'], query: string) {
+  const trimmed = query.trim();
+  if (!trimmed) return { status };
+  const regex = { $regex: escapeRegex(trimmed), $options: 'i' };
+  const or: object[] = [{ name: regex }, { email: regex }];
+  if (/^\d+$/.test(trimmed)) or.push({ orderNumber: Number(trimmed) });
+  return { status, $or: or };
+}
+
+// Pending orders soonest pickup first (late ones at the top); completed
+// orders most recent pickup first.
+function sortFor(status: OrderDocument['status']) {
+  return { pickupStart: status === 'pending' ? 1 : -1, orderNumber: 1 } as const;
+}
+
+// One page of orders for the dashboard's order lists.
+export async function fetchFilteredOrders(
+  status: OrderDocument['status'],
+  query: string,
+  currentPage: number,
+): Promise<Order[]> {
+  try {
+    const collection = await getOrdersCollection();
+    const docs = await collection
+      .find(buildFilter(status, query))
+      .sort(sortFor(status))
+      .skip((currentPage - 1) * ITEMS_PER_PAGE)
+      .limit(ITEMS_PER_PAGE)
+      .toArray();
+    return docs.map(toOrder);
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch orders.');
+  }
+}
+
+// How many orders match, for the page count: Math.ceil(count / ITEMS_PER_PAGE).
+export async function fetchOrdersCount(status: OrderDocument['status'], query = ''): Promise<number> {
+  try {
+    const collection = await getOrdersCollection();
+    return await collection.countDocuments(buildFilter(status, query));
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to count orders.');
+  }
+}
+
+// The next pending orders to be picked up, for the dashboard overview.
+// Late orders (pickup time passed, not checked off) come first.
+export async function fetchUpcomingPickups(limit = 6): Promise<Order[]> {
+  try {
+    const collection = await getOrdersCollection();
+    const docs = await collection.find({ status: 'pending' }).sort(sortFor('pending')).limit(limit).toArray();
+    return docs.map(toOrder);
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch upcoming pickups.');
+  }
+}
+
+// Every order with this status, for the XLSX export.
+export async function fetchOrdersForExport(status: OrderDocument['status']): Promise<Order[]> {
+  try {
+    const collection = await getOrdersCollection();
+    const docs = await collection.find({ status }).sort(sortFor(status)).toArray();
+    return docs.map(toOrder);
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch orders.');
   }
 }

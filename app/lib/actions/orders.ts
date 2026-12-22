@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import {
   getCountersCollection,
+  getItemsCollection,
   getOrdersCollection,
   getUsersCollection,
   OrderDocument,
@@ -15,7 +16,7 @@ import {
 } from '@/app/lib/db';
 import { fetchCart } from '@/app/lib/data/cart';
 import { fetchOrderablePickupDays } from '@/app/lib/data/pickup-windows';
-import { sendOrderConfirmation, sendPickupReminder } from '@/app/lib/email';
+import { sendOrderCancellation, sendOrderConfirmation, sendPickupReminder } from '@/app/lib/email';
 import { formatPickup } from '@/app/lib/pickup';
 import { requireRole } from '@/app/lib/session';
 
@@ -238,4 +239,84 @@ export async function changeMyPickupTime(
     changed: true,
     message: `Your pickup is now ${formatPickup(moved.pickupStart, moved.pickupEnd)}.`,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Volunteers
+
+// The student picked up their order: mark it completed and take its items out
+// of stock. See "Inventory rules" in docs/next-port/data-model.md.
+export async function checkOffOrder(orderId: string) {
+  await requireRole('volunteer');
+
+  const _id = toObjectId(orderId);
+  if (!_id) {
+    console.error(`Invalid order id: ${orderId}`);
+    return;
+  }
+
+  try {
+    // Both changes happen in one transaction. The status only changes if the
+    // order is still pending, so checking it off twice (a double click, or two
+    // volunteers at once) can't take the items out of stock twice.
+    await withTransaction(async (session) => {
+      const orders = await getOrdersCollection();
+      const order = await orders.findOneAndUpdate(
+        { _id, status: 'pending' },
+        { $set: { status: 'completed', completedAt: new Date() } },
+        { session },
+      );
+      if (!order) return; // already checked off, or deleted
+
+      const items = await getItemsCollection();
+      for (const line of order.items) {
+        // Take the units out of stock, but never below 0.
+        const taken = await items.updateOne(
+          { _id: line.itemId, sizes: { $elemMatch: { name: line.size, stock: { $gte: line.quantity } } } },
+          { $inc: { 'sizes.$.stock': -line.quantity } },
+          { session },
+        );
+        if (taken.matchedCount === 0) {
+          await items.updateOne(
+            { _id: line.itemId, 'sizes.name': line.size },
+            { $set: { 'sizes.$.stock': 0 } },
+            { session },
+          );
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    return;
+  }
+
+  // Stock shows on the storefront too, so refresh every page.
+  revalidatePath('/', 'layout');
+}
+
+// Delete an order. If it was still pending, the student gets the cancellation email.
+export async function deleteOrder(orderId: string) {
+  await requireRole('volunteer');
+
+  const _id = toObjectId(orderId);
+  if (!_id) {
+    console.error(`Invalid order id: ${orderId}`);
+    return;
+  }
+
+  let deleted: OrderDocument | null;
+  try {
+    const orders = await getOrdersCollection();
+    deleted = await orders.findOneAndDelete({ _id });
+  } catch (error) {
+    console.error('Database Error:', error);
+    return;
+  }
+
+  if (deleted?.status === 'pending') {
+    const order = deleted;
+    after(() => sendOrderCancellation(order));
+  }
+
+  revalidatePath('/', 'layout');
 }

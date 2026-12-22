@@ -31,11 +31,15 @@ function toItem(doc: ItemWithoutImageBytes, reserved: ReservedQuantities): Item 
     name: doc.name,
     description: doc.description,
     priceCents: doc.priceCents,
-    sizes: doc.sizes.map((size) => ({
-      name: size.name,
-      stock: size.stock,
-      available: Math.max(0, size.stock - (reserved[reservationKey(id, size.name)] ?? 0)),
-    })),
+    sizes: doc.sizes.map((size) => {
+      const reservedForSize = reserved[reservationKey(id, size.name)] ?? 0;
+      return {
+        name: size.name,
+        stock: size.stock,
+        reserved: reservedForSize,
+        available: Math.max(0, size.stock - reservedForSize),
+      };
+    }),
     imageUrl: imageUrlFor(doc),
   };
 }
