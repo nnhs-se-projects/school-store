@@ -264,8 +264,8 @@ Done when:
 - [x] Clicking + then − twice quickly on inventory ends at the right number. Stock
       never goes below 0.
 - [ ] Both XLSX exports open in Excel and Google Sheets. One item has `&` in its name.
-      (Google Sheets: checked by the teacher. They also open in Python's openpyxl and
-      macOS Quick Look, with `&` and `<` intact. Excel not checked yet.)
+      (Google Sheets and Numbers: checked by the teacher. They also open in Python's
+      openpyxl and macOS Quick Look, with `&` and `<` intact. Excel not checked yet.)
 - [x] As a student, `/api/export/orders` shows Access denied, and the
       `checkOffOrder` action is refused.
 - [x] The print preview of the inventory list shows no nav and no buttons.
@@ -300,8 +300,9 @@ Tasks:
 
 Done when:
 - [x] Create a sized item with an iPhone HEIC photo and an unsized item with a PNG.
-      Both show correctly on the storefront. (The HEIC was made with macOS `sips`; a
-      photo straight from an iPhone is still worth one try.)
+      Both show correctly on the storefront. (The HEIC was made with macOS `sips`. A
+      photo straight from an iPhone needs a phone that can sign in, and Google sign-in
+      doesn't work from a phone to a development Mac, so try one after the cutover.)
 - [x] Edit the price, rename a size and replace the image. The storefront updates and
       the new image appears (the URL changes).
 - [x] Deleting an item that is in a pending order is refused with a message. Deleting an
@@ -325,19 +326,20 @@ Tasks:
    [spec](architecture.md#pickup-reminders-appapicronpickup-reminders-routets).
 3. Write `scripts/send-test-reminder.ts`, a port of `testPickupReminderEmail.js`:
    `--orderNumber=` or `--email=`.
-4. Document the crontab line and `CRON_SECRET` in the README:
+4. Document the crontab line and `CRON_SECRET` in the README. The line reads the header
+   from a file only the cron user can read, so the secret isn't in the process list:
 
    ```
-   */5 * * * * curl -fsS -X POST -H "Authorization: Bearer <CRON_SECRET>" http://127.0.0.1:<port>/api/cron/pickup-reminders > /dev/null
+   */5 * * * * curl -fsS -X POST -H @$HOME/.school-store-cron-header http://127.0.0.1:<port>/api/cron/pickup-reminders > /dev/null
    ```
 
 Done when:
-- [ ] `curl -X POST` with no header returns `401`, and with the wrong secret returns `401`.
-- [ ] Create an order whose pickup is less than 24 h away. The first call returns
+- [x] `curl -X POST` with no header returns `401`, and with the wrong secret returns `401`.
+- [x] Create an order whose pickup is less than 24 h away. The first call returns
       `{"sent":1}` and logs the email. The second call returns `{"sent":0}`.
-- [ ] Orders whose pickup has passed, completed orders, and orders whose reminder was
+- [x] Orders whose pickup has passed, completed orders, and orders whose reminder was
       already sent are not emailed.
-- [ ] The test script sends a reminder for a given order number.
+- [x] The test script sends a reminder for a given order number.
 
 ## Phase 7 — EC2 cutover and cleanup
 
@@ -385,7 +387,7 @@ Cutover runbook:
    Read the report.
 5. Put the new database name in `MONGODB_URI` in `.env.production.local`.
 6. Run `npm ci && npm run build && pm2 start ecosystem.config.cjs && pm2 save`.
-7. Install the crontab line from phase 6.
+7. Install the crontab line from phase 6 (see "Pickup reminders" in the root README).
 8. Smoke test:
    - [ ] sign in as admin
    - [ ] pending orders match the legacy count
