@@ -94,20 +94,20 @@ Tasks:
 5. Write `scripts/migrate-from-legacy.ts` to the spec in
    [data-model.md](data-model.md#migration-script-scriptsmigrate-from-legacyts).
 6. Rehearse the migration:
-   1. Restore a `mongodump` of the legacy data (the test server's `test` database) into
-      a scratch database on the dev cluster.
+   1. Dry-run it from the legacy `test` database. The script only reads `--from`, and
+      `test` is the test server's data, not production, so no copy is needed first.
    2. Run the migration into `school-store-dev`.
    3. Review the report with the teacher.
 
 Done when:
-- [ ] `/seed` on an empty database returns counts. Running it again gives the same result.
-- [ ] The `--dry-run` report on the production copy has been reviewed. Every reported
+- [x] `/seed` on an empty database returns counts. Running it again gives the same result.
+- [ ] The `--dry-run` report on the legacy data has been reviewed. Every reported
       anomaly has a decision: fix the rule, or accept it.
-- [ ] After the real run into `school-store-dev`:
-  - [ ] the document counts match the report
-  - [ ] the sum of `totalCents` matches the legacy sum of `totalPrice` × 100
-  - [ ] three spot-checked orders show the same pickup time as in the legacy app
-- [ ] Running the migration again without `--force` refuses to overwrite.
+- [x] After the real run into `school-store-dev`:
+  - [x] the document counts match the report
+  - [x] the sum of `totalCents` matches the legacy sum of `totalPrice` × 100
+  - [x] three spot-checked orders show the same pickup time as in the legacy app
+- [x] Running the migration again without `--force` refuses to overwrite.
 
 ## Phase 2 — Auth, roles, layouts and navigation
 

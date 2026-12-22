@@ -12,12 +12,12 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). Phase 0 is in review (2026-12-21).
+Planning is done (2026-12-20). Phase 0 is merged; phase 1 is in review (2026-12-21).
 
 | Phase | PR | Status |
 | --- | --- | --- |
-| 0. Scaffold the Next.js app, move Express to `legacy/` | [#74](https://github.com/nnhs-se-projects/school-store/pull/74) | in review |
-| 1. Data layer, seed route, migration script | | not started |
+| 0. Scaffold the Next.js app, move Express to `legacy/` | [#74](https://github.com/nnhs-se-projects/school-store/pull/74) | done |
+| 1. Data layer, seed route, migration script | [#75](https://github.com/nnhs-se-projects/school-store/pull/75) | in review |
 | 2. Auth, roles, layouts and navigation | | not started |
 | 3. Storefront: home, item, cart, checkout, my orders | | not started |
 | 4. Volunteer dashboard: orders, inventory, exports | | not started |
@@ -75,9 +75,10 @@ The details for each phase are in [phases.md](phases.md).
   `https://<production domain>/api/auth/callback/google`.
 - **The crontab entry and the pm2 ecosystem entry on EC2** (phases 6 and 7) need
   someone with server access.
-- **The development database.** The recommendation is a separate Atlas database
-  (e.g. `school-store-dev`) filled by running the migration script against a copy of
-  production. Students would work against it, never against production.
+- **The development database** (decided). `school-store-dev`, on the same Atlas cluster
+  as the legacy `test` database, filled by the migration script. Students work against
+  it. Visiting `/seed` replaces its data with placeholders; run the migration again with
+  `--force` to bring the real data back.
 - **District staff ordering.** Today a teacher's `@naperville203.org` account can place
   orders. In the port only `@stu.naperville203.org` accounts (plus volunteers and admins)
   can. If staff should keep ordering, add a second allowed domain in `session.ts`.
