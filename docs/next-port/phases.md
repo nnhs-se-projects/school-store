@@ -230,7 +230,7 @@ Done when:
 **Goal:** everything a volunteer does at the store counter.
 
 Tasks:
-1. Build the overview: cards (pending orders, pickups today, total orders, items sold),
+1. Build the overview: cards (pending orders, pickups today, total orders, items picked up),
    an upcoming-pickups list, `loading.tsx`, and skeletons.
 2. Build the orders pages:
    - `orders-table.tsx`, shared by pending and completed via a `status` prop.
@@ -254,19 +254,21 @@ Tasks:
 7. Add `error.tsx` in `dashboard/orders/` and `dashboard/inventory/`.
 
 Done when:
-- [ ] The overview card numbers match a manual count in Atlas.
-- [ ] Pending orders: searching by part of a name, an email, or an order number
+- [x] The overview card numbers match a manual count in Atlas.
+- [x] Pending orders: searching by part of a name, an email, or an order number
       filters the list. Pagination works with 7 or more orders (seed more if needed).
-- [ ] Check off an order: it moves to Completed, and its item stock drops by its
+- [x] Check off an order: it moves to Completed, and its item stock drops by its
       quantities. Check-off is refused when the same order is checked off from a second
       tab.
-- [ ] Delete a pending order: the cancellation email is logged.
-- [ ] Clicking + then − twice quickly on inventory ends at the right number. Stock
+- [x] Delete a pending order: the cancellation email is logged.
+- [x] Clicking + then − twice quickly on inventory ends at the right number. Stock
       never goes below 0.
 - [ ] Both XLSX exports open in Excel and Google Sheets. One item has `&` in its name.
-- [ ] As a student, `/api/export/orders` shows Access denied, and the
+      (They open in Python's openpyxl and macOS Quick Look, with `&` and `<` intact;
+      Excel and Google Sheets still to check.)
+- [x] As a student, `/api/export/orders` shows Access denied, and the
       `checkOffOrder` action is refused.
-- [ ] The print preview of the inventory list shows no nav and no buttons.
+- [x] The print preview of the inventory list shows no nav and no buttons.
 
 ## Phase 5 — Admin
 

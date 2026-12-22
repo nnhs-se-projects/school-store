@@ -13,7 +13,8 @@ export const MAX_PER_CART_LINE = 10;
 export type ItemSize = {
   name: string;
   stock: number; // units on hand; see "Inventory rules" in docs/next-port/data-model.md
-  available: number; // stock minus units in pending orders: what can still be ordered
+  reserved: number; // units in pending orders
+  available: number; // stock minus reserved (never below 0): what can still be ordered
 };
 
 export type Item = {
@@ -48,6 +49,7 @@ export type Order = {
   pickupEnd: string;
   createdAt: string;
   completedAt: string | null;
+  late: boolean; // still pending, and its pickup time has passed
 };
 
 // One line of the signed-in user's cart, with the item's current details.
@@ -103,6 +105,14 @@ export type EmailTemplate = {
   _id: EmailTemplateId;
   body: string; // may contain <student name>, <full order> and <order items>
   updatedAt: string;
+};
+
+// The numbers on the dashboard's cards.
+export type DashboardCounts = {
+  pendingOrders: number;
+  pickupsToday: number; // pending orders with a pickup today
+  totalOrders: number;
+  itemsSold: number; // units in completed (picked-up) orders
 };
 
 // The numbers on the first-visit splash screen.

@@ -1,7 +1,10 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { lusitana } from '@/app/ui/fonts';
 import { requireRole } from '@/app/lib/session';
+import StockTable from '@/app/ui/inventory/stock-table';
+import { OrdersTableSkeleton } from '@/app/ui/skeletons';
 
 export const metadata: Metadata = {
   title: 'Inventory',
@@ -11,18 +14,20 @@ export default async function Page() {
   await requireRole('volunteer');
 
   return (
-    <main>
-      <h1 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>
-        Inventory
-      </h1>
-      <p className="text-gray-600">Placeholder: built in phase 4 of the port.</p>
-      <ul className="mt-4 list-disc pl-6">
-        <li>
-          <Link href="/dashboard/inventory/list" className="text-blue-600 underline">
-            Inventory list
-          </Link>
-        </li>
-      </ul>
-    </main>
+    <div className="w-full">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2">
+        <h1 className={`${lusitana.className} text-2xl`}>Inventory</h1>
+        <Link href="/dashboard/inventory/list" className="text-sm text-blue-600 hover:underline">
+          Inventory list (print or download) →
+        </Link>
+      </div>
+      <p className="mt-2 text-sm text-gray-600">
+        Use − and + after counting what&apos;s on the shelves. Checking off an order takes its
+        items out of stock automatically.
+      </p>
+      <Suspense fallback={<OrdersTableSkeleton />}>
+        <StockTable editable />
+      </Suspense>
+    </div>
   );
 }

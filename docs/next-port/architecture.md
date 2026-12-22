@@ -179,6 +179,11 @@ Forms use `useActionState(action, initialState)` and show field errors under eac
 input with `aria-describedby`. Row buttons (check off, delete, +/-) use
 `action.bind(null, id)` inside a small `<form>`, like the journal's `DeleteEntry`.
 
+**Bound arguments come from the browser.** The values passed to `.bind()` are sent in
+the request as plain JSON (for example `["<itemId>","Blue",-1]`), so anyone can change
+them. Validate them in the action exactly like form fields: `adjustStock` accepts only
+`1` or `-1`, and every id goes through `toObjectId()`.
+
 ### Money, dates and times
 
 - **Money is integer cents everywhere**: in the database, in types and in forms (the form
@@ -298,7 +303,12 @@ today any address ending in `naperville203.org` can order (see
 ### XLSX export
 
 - `app/lib/xlsx.ts` is a TypeScript port of the dependency-free legacy
-  `exportXLSX.js`. Item and student names are XML-escaped before they go into a sheet.
+  `exportXLSX.js`. Its `createXlsx(sheets)` takes rows of cells (numbers, strings or
+  `null`) instead of raw XML, and escapes every string, so names like "Shirts & Hats"
+  can't break the file.
+- The orders export keeps the legacy two sheets ("Orders" and "Order Items", one column
+  per item size). The inventory export is one flat table (item, size, price, in stock,
+  in pending orders, available) instead of the legacy blocks of merged cells.
 - `GET /api/export/orders?status=pending|completed` and `GET /api/export/inventory`
   call `requireRole('volunteer')`. They return the file with
   `Content-Disposition: attachment`, so the export button is a plain link. The old
