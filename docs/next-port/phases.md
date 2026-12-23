@@ -341,76 +341,59 @@ Done when:
       already sent are not emailed.
 - [x] The test script sends a reminder for a given order number.
 
-## Phase 7 — EC2 cutover and cleanup
+## Phase 7 — Deployment and cleanup
 
-**Goal:** the Next.js app serves production on the migrated data, and the legacy code
-is gone.
+**Goal:** the Next.js store runs on the new development server from GitHub builds, with
+the legacy data; the legacy app is retired; then the legacy code is removed.
 
-Preparation (before cutover day):
-1. Google Cloud console: create a web OAuth client with the redirect URIs listed in
-   [README.md](README.md#open-questions-for-the-teacher), and record its client ID and
-   secret.
-2. EC2:
-   - Check `node -v` is ≥ 20.9 (Next 16 requires it).
-   - Check there's enough memory for `next build` alongside the other pm2 apps. Add
-     swap if the instance has 1 GB or less.
-3. Write `ecosystem.config.cjs` at the repo root. It is committed and holds no secrets;
-   the secrets live in `.env.production.local` on the server:
+The server side belongs to the **server-admin** repo: its
+[docs/school-store-move.md](https://github.com/NNHSComputerScience/server-admin/blob/main/docs/school-store-move.md)
+has every command. [cutover.md](cutover.md) explains how the store fits in. The legacy
+app doesn't need to keep running, so there is no rollback to it.
 
-   ```js
-   module.exports = {
-     apps: [{
-       name: 'school-store',
-       script: 'node_modules/next/dist/bin/next',
-       args: 'start -p 8087',
-       exec_mode: 'fork',
-       instances: 1,
-       env: { NODE_ENV: 'production', TZ: 'America/Chicago' },
-     }],
-   };
-   ```
+Prepared in the repo (PR #81):
+1. `.github/workflows/build.yml`: builds on GitHub and publishes `build-N` releases
+   (a copy of server-admin's `app-workflow/build.yml`, building `next-port` for now).
+2. `scripts/check-production.ts`: checks the settings (including `AUTH_URL`), the
+   database, admins, indexes and the Gmail login, without printing secrets.
+3. `scripts/load-env.ts`: the scripts read `.env.production.local` on a server (the
+   deploy script links it to `settings.env`) and `.env.local` on a laptop.
+4. No `ecosystem.config.cjs`: server-admin's `deploy` script writes the pm2 settings.
 
-   Reusing port **8087** means the existing nginx `proxy_pass` doesn't change.
-4. nginx:
-   - `client_max_body_size 5m;`
-   - forward `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`
+The move (in server-admin's order):
+1. Merge PR #81; the first build appears under Releases.
+2. Google: the redirect URI `https://schoolstoredev.nnhsse.org/api/auth/callback/google`,
+   and a published consent screen.
+3. Atlas: allow the new server's Elastic IP.
+4. Settings in `/srv/apps/school-store/shared/settings.env`, with `EMAIL_MODE=log`.
+5. Stop the legacy app for good: `sudo pm2 stop schoolStoreDev && sudo pm2 save` on the
+   old development server.
+6. `deploy school-store`, then the migration (`--dry-run` first, `--from test --to
+   school-store`) and `check-production.ts`.
+7. Point `schoolstoredev` at the new server in DreamHost, and run `add-site school-store`.
+8. Try it, then set `EMAIL_MODE=send`.
+9. Cron: the reminders line and `deploy --auto`.
 
-   With `AUTH_TRUST_HOST=true`, NextAuth uses the forwarded host.
-5. Rehearse on the server: build in a separate directory, start it on a spare port,
-   and click through phases 3–5 against `school-store-dev`.
+Done when:
+- [ ] `https://schoolstoredev.nnhsse.org` serves the new store with the migrated items,
+      orders and staff, and Google sign-in works there.
+- [ ] An order placed there is confirmed by email, checked off, and its reminder is
+      sent by the cron route.
+- [ ] A merge into `next-port` reaches the server by itself within about ten minutes.
+- [ ] An item photo uploaded straight from an iPhone shows correctly.
 
-Cutover runbook:
-1. Announce a short downtime outside store hours.
-2. Take an Atlas snapshot or `mongodump` of the production database.
-3. `pm2 stop <legacy app name>`.
-4. `npx tsx scripts/migrate-from-legacy.ts --from <prod db> --to <new prod db> --admin <teacher email>`.
-   Read the report.
-5. Put the new database name in `MONGODB_URI` in `.env.production.local`.
-6. Run `npm ci && npm run build && pm2 start ecosystem.config.cjs && pm2 save`.
-7. Install the crontab line from phase 6 (see "Pickup reminders" in the root README).
-8. Smoke test:
-   - [ ] sign in as admin
-   - [ ] pending orders match the legacy count
-   - [ ] place an order with `EMAIL_MODE=send` to a test account
-   - [ ] check it off
-   - [ ] the cron route returns 200
-9. **Rollback** if anything is wrong: `pm2 stop school-store`, then
-   `pm2 start <legacy app>`. The legacy database was never modified.
-
-Cleanup (after about a week without problems):
-1. Merge `next-port` into `main`.
-2. Delete `legacy/` and the old `.env` keys (`MONGO_URI`, `SESSION_SECRET`,
-   `GOOGLE_CLIENT_ID`).
+Cleanup (once the store has run on the new server without problems):
+1. Merge `next-port` into `main`. Change `build.yml`'s branch back to `main`.
+2. Delete `legacy/` and the legacy `.env` keys (`MONGO_URI`, `SESSION_SECRET`,
+   `GOOGLE_CLIENT_ID`), and remove `schoolStoreDev` from the old server's pm2 list.
 3. Rewrite `README.md` for students: what the app does, setup (`.env.local`, the dev
-   database, `/seed`), roles and how to get them, a link to the architecture doc, and
-   the "How to add a feature" walkthrough.
+   database, `/seed`), roles and how to get them, how a merge gets deployed, a link to
+   the architecture doc, and the "How to add a feature" walkthrough.
 4. Move `docs/next-port/architecture.md` to `docs/architecture.md`. Mark the rest of
    `docs/next-port/` as historical.
 5. Rewrite the open Trello stories against the new structure.
 
-Done when:
-- [ ] Production has run on the new app for a week, and at least one real order has
-      been placed, reminded and checked off.
+Cleanup is done when:
 - [ ] `main` contains no Express code. `npm run lint` and `npm run build` pass on `main`.
 - [ ] A student who has finished the journal lessons can follow the README to a
       running local copy without help.
@@ -419,8 +402,9 @@ Done when:
 
 ## Environment variables
 
-`.env.example` (phase 0). Development uses `.env.local`; production uses
-`.env.production.local` on the server.
+`.env.example` (phase 0). Development uses `.env.local`. On a server the settings live
+in `/srv/apps/school-store/shared/settings.env`, which the deploy script links into each
+version as `.env.production.local`.
 
 ```
 # MongoDB Atlas. Include the database name, e.g. .../school-store-dev?retryWrites=true
@@ -430,8 +414,9 @@ MONGODB_URI=
 AUTH_SECRET=
 AUTH_GOOGLE_ID=
 AUTH_GOOGLE_SECRET=
-# Production only (behind nginx):
+# Servers only (behind nginx):
 # AUTH_TRUST_HOST=true
+# AUTH_URL=https://schoolstoredev.nnhsse.org
 
 # Email (Gmail account + 16-character app password)
 EMAIL_USER=napervillenorthschoolstore@gmail.com

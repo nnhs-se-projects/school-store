@@ -4,8 +4,12 @@
 //   npx tsx scripts/send-test-reminder.ts --orderNumber=991075
 //   npx tsx scripts/send-test-reminder.ts --email=student@stu.naperville203.org
 //
-// Like the app, it only prints the email unless EMAIL_MODE=send (in .env.local,
-// or on the command line: EMAIL_MODE=send npx tsx scripts/send-test-reminder.ts ...).
+// Like the app, it only prints the email unless EMAIL_MODE=send (in the settings
+// file, or on the command line: EMAIL_MODE=send npx tsx scripts/send-test-reminder.ts ...).
+// On a server, run it in /srv/apps/school-store/current; it uses EMAIL_MODE from
+// the app's settings.env.
+
+import { loadEnv } from './load-env';
 
 function argValue(name: string): string | null {
   const arg = process.argv.find((entry) => entry.startsWith(`--${name}=`));
@@ -24,14 +28,11 @@ async function main() {
     fail('Usage: npx tsx scripts/send-test-reminder.ts --orderNumber=<number> | --email=<address>');
   }
 
-  // Load .env.local before the app's MongoDB client is imported, because that
-  // module reads MONGODB_URI as soon as it loads.
+  // Load the settings before the app's MongoDB client is imported, because
+  // that module reads MONGODB_URI as soon as it loads.
+  loadEnv();
   if (!process.env.MONGODB_URI) {
-    try {
-      process.loadEnvFile('.env.local');
-    } catch {
-      fail('MONGODB_URI is not set and .env.local was not found. Run this from the repo root.');
-    }
+    fail('MONGODB_URI is not set. Run this from the repo root, next to .env.local or .env.production.local.');
   }
   const { default: client } = await import('@/app/lib/mongodb');
   const { getOrdersCollection } = await import('@/app/lib/db');

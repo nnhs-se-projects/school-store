@@ -262,11 +262,13 @@ Conversions:
 | Legacy collections the code doesn't use (e.g. `splashcontents`) | Not migrated; reported with their document counts |
 | Mongoose `__v` | Dropped |
 
-Cutover order (details in [phases.md](phases.md#phase-7--ec2-cutover-and-cleanup)):
-1. Take an Atlas snapshot or `mongodump`.
-2. Stop the legacy app.
-3. Run the migration for real into the new database.
-4. Point the new app at it.
-5. Smoke-test.
+Order on the day (server-admin's `docs/school-store-move.md` has the commands; see also
+[phases.md](phases.md#phase-7--deployment-and-cleanup)):
+1. Stop the legacy app for good, so no new orders arrive during the copy.
+2. Deploy the new app, then run the migration from its folder
+   (`/srv/apps/school-store/current`): `--dry-run` first, then for real into
+   `school-store`.
+3. Run `scripts/check-production.ts`, then try the site.
 
-To roll back, restart the legacy app on its untouched database.
+The legacy app isn't coming back, but its `test` database is never written to, so it
+stays as a record of the data before the move.
