@@ -12,8 +12,10 @@ instead of learning a second architecture (the current Express + EJS + Mongoose 
 
 ## Status
 
-Planning is done (2026-12-20). Phases 0–6 are merged (2026-12-22). Phase 7 is prepared: the
-server steps are in [cutover.md](cutover.md).
+Planning is done (2026-12-20). Phases 0–6 are merged (2026-12-22). Phase 7 is prepared
+(2026-12-23): the store moves to the new development server with server-admin's
+[docs/school-store-move.md](https://github.com/NNHSComputerScience/server-admin/blob/main/docs/school-store-move.md);
+[cutover.md](cutover.md) explains how the store fits in.
 
 | Phase | PR | Status |
 | --- | --- | --- |
@@ -24,7 +26,7 @@ server steps are in [cutover.md](cutover.md).
 | 4. Volunteer dashboard: orders, inventory, exports | [#78](https://github.com/nnhs-se-projects/school-store/pull/78) | done |
 | 5. Admin: items, pickup times, permissions, email templates | [#79](https://github.com/nnhs-se-projects/school-store/pull/79) | done |
 | 6. Pickup-reminder emails | [#80](https://github.com/nnhs-se-projects/school-store/pull/80) | done |
-| 7. EC2 cutover and cleanup | [#81](https://github.com/nnhs-se-projects/school-store/pull/81) (prep) | prepared; cutover not started |
+| 7. Deployment and cleanup | [#81](https://github.com/nnhs-se-projects/school-store/pull/81) (prep) | prepared; move not started |
 
 The details for each phase are in [phases.md](phases.md).
 
@@ -32,16 +34,16 @@ The details for each phase are in [phases.md](phases.md).
 
 | Topic | Decision |
 | --- | --- |
-| Who does the port | Claude, one phase per PR. Each PR goes into a long-lived `next-port` branch and the teacher reviews it. `next-port` merges into `main` at cutover (phase 7). |
+| Who does the port | Claude, one phase per PR. Each PR goes into a long-lived `next-port` branch and the teacher reviews it. `next-port` merges into `main` after the move to the new server (phase 7). |
 | Stack | Same versions as the journal app: `next` 16.2, `react` 19.2, TypeScript 5, Tailwind 4, `next-auth` 5 beta (Google), the `mongodb` 7 native driver, `zod` 3, `clsx`, `@heroicons/react`, `use-debounce`. Two packages are added: `nodemailer` (email) and `heic2any` (converts iPhone photos in the browser). `tsx` is a dev dependency for running scripts. |
 | Database access | The native `mongodb` driver, written in the journal app's style (typed collections, `fetchX()` functions, `toX()` converters). **No Mongoose.** We considered it and chose against it: students would have to learn a second data-access style, and Mongoose documents can't be passed to client components without `.lean()` and conversion. |
-| Existing data | Production data is kept. The new schema is cleaner (integer cents, real `Date` pickup times, one pickup window per document). A one-time migration script copies the legacy database into a **new** database and leaves the legacy one untouched, so we can roll back. See [data-model.md](data-model.md). The legacy app only ever ran on the test server, so its data (the `test` database on the test server's Atlas cluster, where `MONGO_URI` names no database) is what "production data" means in these docs. |
+| Existing data | Production data is kept. The new schema is cleaner (integer cents, real `Date` pickup times, one pickup window per document). A one-time migration script copies the legacy database into a **new** database (`school-store`) and leaves the legacy one untouched. See [data-model.md](data-model.md). The legacy app only ever ran on the test server, so its data (the `test` database on the test server's Atlas cluster, where `MONGO_URI` names no database) is what "production data" means in these docs. |
 | Scope | Same features as today, plus fixes for the known problems listed in [route-map.md](route-map.md#known-problems-fixed-by-the-port): missing auth checks, trusting IDs and prices sent by the browser, non-atomic stock updates, order numbers that can collide, and others. |
 | UI | Tailwind throughout. The storefront (home, item, cart, checkout, my orders) keeps the Naperville North branding: navy `#002f55`, orange `#ff4800` and the Huskie mascot. Volunteer and admin pages move under `/dashboard`, laid out like the journal app (sidenav, cards, tables with search and pagination). |
 | Tests | No automated tests, to match the lessons. Each phase ends with a manual acceptance checklist in [phases.md](phases.md). |
-| Hosting | AWS EC2. The app runs as one more pm2 app (fork mode, 1 instance) behind the existing nginx. MongoDB Atlas is used in production and in development, with separate databases. |
+| Hosting | The new development server (`se-dev`, AWS EC2), at `https://schoolstoredev.nnhsse.org`, set up by the **server-admin** repo. GitHub Actions builds each merge (`.github/workflows/build.yml`) and the server installs it with server-admin's `deploy` script, under pm2 behind nginx. The legacy app is retired. MongoDB Atlas holds `school-store` (the site) and `school-store-dev` (laptops). |
 | Item images | They stay in MongoDB, stored as binary rather than base64 text. A route handler serves them with cache headers, so pages stop inlining megabytes of base64. |
-| Pickup reminders | A route handler protected by a secret, which cron on the EC2 box calls every 5 minutes. The app no longer runs a `setInterval`. |
+| Pickup reminders | A route handler protected by a secret, which cron on the server calls every 5 minutes. The app no longer runs a `setInterval`. |
 | Email in development | Email is written to the console unless `EMAIL_MODE=send`, so a development database copied from production never emails real students. |
 
 ## How to use these docs
@@ -69,17 +71,19 @@ The details for each phase are in [phases.md](phases.md).
 
 ## Open questions for the teacher
 
-- **Google OAuth client** (development done). Before cutover, add
-  `https://<production domain>/api/auth/callback/google` as a redirect URI, and make sure
-  the consent screen is published ("In production"), or students can't sign in. Google
-  sign-in doesn't work from a phone to a development Mac, so phone testing waits for the
-  server.
-- **Production database name.** [cutover.md](cutover.md) uses `school-store` (on the same
-  cluster as the legacy `test` database). Change it there if you prefer another name.
-- **Server work** (phase 7) is the teacher's: swap on the 1 GB instance, the pm2 entry,
-  nginx if needed, and the crontab line. Every command is in [cutover.md](cutover.md).
+- **Where it runs** (decided). The new development server, `se-dev`, at
+  `https://schoolstoredev.nnhsse.org`, from GitHub builds. The server work is the
+  teacher's and lives in the server-admin repo. The legacy app doesn't need to run
+  anymore; the move stops it for good.
+- **Google OAuth client** (development done). For the server, add
+  `https://schoolstoredev.nnhsse.org/api/auth/callback/google` as a redirect URI, and make
+  sure the consent screen is published ("In production"), or students can't sign in.
+  Google sign-in doesn't work from a phone to a development Mac, so phone testing waits
+  for the server.
+- **Site database** (decided). `school-store`, on the same cluster as the legacy `test`
+  database.
 - **Still to check by hand:** an XLSX export in Excel (Google Sheets and Numbers are
-  done), and an item photo uploaded straight from an iPhone (after the cutover).
+  done), and an item photo uploaded straight from an iPhone (after the move).
 - **The development database** (decided). `school-store-dev`, on the same Atlas cluster
   as the legacy `test` database, filled by the migration script. Students work against
   it. Visiting `/seed` replaces its data with placeholders; run the migration again with

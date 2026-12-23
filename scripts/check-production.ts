@@ -1,6 +1,8 @@
 // Check the app's settings and database before (and after) starting it on the
-// server. It prints no secrets, sends no email and changes no data.
+// server. It prints no secrets, sends no email and changes no data. On a server,
+// run it in the running version's folder:
 //
+//   cd /srv/apps/school-store/current
 //   npx tsx scripts/check-production.ts
 //   npx tsx scripts/check-production.ts --skip-email   (don't log in to Gmail)
 //
@@ -30,6 +32,13 @@ async function main() {
   if ((process.env.CRON_SECRET ?? '').length < 24) problems.push('CRON_SECRET is too short: generate one with `openssl rand -hex 24`.');
   if (onServer && process.env.AUTH_TRUST_HOST !== 'true') {
     problems.push('AUTH_TRUST_HOST=true is needed behind nginx, or Google sign-in fails.');
+  }
+  if (onServer && !/^https:\/\/[^/]+$/.test(process.env.AUTH_URL ?? '')) {
+    // The app listens on 127.0.0.1 behind nginx; without AUTH_URL, Google sends
+    // students back to "localhost".
+    problems.push('AUTH_URL must be the site\'s address, e.g. AUTH_URL=https://schoolstoredev.nnhsse.org (no trailing slash).');
+  } else if (onServer) {
+    ok(`AUTH_URL is ${process.env.AUTH_URL}`);
   }
   if (onServer && emailMode !== 'send') {
     warnings.push(`EMAIL_MODE is ${emailMode}, so emails are only printed. Set EMAIL_MODE=send to send them.`);
@@ -93,7 +102,7 @@ async function main() {
 
   // 4. Things this script can't check
   console.log('\nCheck by hand');
-  console.log('  -     the Google OAuth client lists https://<your domain>/api/auth/callback/google as a redirect URI');
+  console.log(`  -     the Google OAuth client lists ${process.env.AUTH_URL || 'https://<site address>'}/api/auth/callback/google as a redirect URI`);
   console.log('  -     the OAuth consent screen is published ("In production"), or only its test users can sign in');
 
   console.log('');

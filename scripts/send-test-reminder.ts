@@ -6,8 +6,8 @@
 //
 // Like the app, it only prints the email unless EMAIL_MODE=send (in the settings
 // file, or on the command line: EMAIL_MODE=send npx tsx scripts/send-test-reminder.ts ...).
-// On the server, where NODE_ENV isn't production for scripts, set EMAIL_MODE=send
-// in .env.production.local.
+// On a server, run it in /srv/apps/school-store/current; it uses EMAIL_MODE from
+// the app's settings.env.
 
 import { loadEnv } from './load-env';
 

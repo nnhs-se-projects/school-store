@@ -1,6 +1,7 @@
 // Scripts run outside Next.js, so they load the settings file the app would use:
-// .env.production.local on the server, .env.local on a laptop. (Next.js loads
-// these itself when the app runs.) Settings already in the environment win.
+// .env.production.local on a server (the deploy script links it to
+// /srv/apps/school-store/shared/settings.env), .env.local on a laptop. (Next.js
+// loads these itself when the app runs.) Settings already in the environment win.
 import { existsSync } from 'node:fs';
 
 export function loadEnv(): string {
