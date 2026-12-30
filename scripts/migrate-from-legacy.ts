@@ -4,12 +4,14 @@
 //   npx tsx scripts/migrate-from-legacy.ts --from <legacyDb> --to <newDb>
 //       [--dry-run] [--force] [--admin you@naperville203.org]
 //
-// It reads MONGODB_URI from .env.local for the cluster; --from and --to name
-// databases on that cluster. It never writes to --from. It refuses to write
+// It reads MONGODB_URI for the cluster from .env.production.local (on the
+// server) or .env.local (on a laptop); --from and --to name databases on that
+// cluster. It never writes to --from. It refuses to write
 // into a --to that already has data unless --force is given, which drops and
 // rebuilds --to. --dry-run converts everything and prints the report without
 // writing anything.
 import { Binary, Db, Decimal128, ObjectId } from 'mongodb';
+import { loadEnv } from './load-env';
 import type {
   CounterDocument,
   EmailTemplateDocument,
@@ -276,15 +278,13 @@ function convertPickup(legacy: LegacyOrder, where: string): { start: Date; end: 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
 
-  // Load .env.local before the app's MongoDB client is imported, because that
-  // module reads MONGODB_URI as soon as it loads.
+  // Load the settings before the app's MongoDB client is imported, because
+  // that module reads MONGODB_URI as soon as it loads.
+  const envFile = loadEnv();
   if (!process.env.MONGODB_URI) {
-    try {
-      process.loadEnvFile('.env.local');
-    } catch {
-      fail('MONGODB_URI is not set and .env.local was not found. Run this from the repo root.');
-    }
+    fail('MONGODB_URI is not set. Run this from the repo root, next to .env.local or .env.production.local.');
   }
+  console.log(`Settings from ${envFile}.`);
   const { default: client } = await import('@/app/lib/mongodb');
   const { ensureIndexes } = await import('@/app/lib/db');
 

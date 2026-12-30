@@ -93,8 +93,10 @@ app/
     permissions/  permissions-form.tsx
     emails/       templates-form.tsx
 auth.config.ts  auth.ts  proxy.ts  next.config.ts  eslint.config.mjs  tsconfig.json
+.github/workflows/build.yml   builds each merge on GitHub for the server to install (see cutover.md)
 public/img/                   mascot and storefront photo (from legacy assets/img)
-scripts/                      migrate-from-legacy.ts, send-test-reminder.ts
+scripts/                      migrate-from-legacy.ts, send-test-reminder.ts, check-production.ts,
+                              load-env.ts (scripts read .env.production.local on a server, .env.local on a laptop)
 legacy/                       the Express app, kept for reference until phase 7
 ```
 
@@ -199,8 +201,9 @@ them. Validate them in the action exactly like form fields: `adjustStock` accept
 - **The store's time zone is `America/Chicago`** (`STORE_TIME_ZONE` in `pickup.ts`).
   Every conversion between "store wall-clock time" (e.g. 2027-01-12, 9:30 AM) and a
   `Date` goes through `pickup.ts`, which passes the time zone explicitly. No code
-  depends on the server's local time zone. The pm2 environment also sets
-  `TZ=America/Chicago` so that log timestamps read naturally.
+  depends on the server's local time zone. The server's app settings (server-admin's
+  `apps/dev/school-store.conf`) also set `TZ=America/Chicago` so that log timestamps read
+  naturally.
 
 ### Styling
 
@@ -290,8 +293,9 @@ today any address ending in `naperville203.org` can order (see
 - The secret is compared with `timingSafeEqual`. Without `CRON_SECRET` set, the route
   refuses every request.
 - It returns `{ checked, sent }` as JSON.
-- A crontab entry on EC2 calls it every 5 minutes. The README shows the line; it reads
-  the header from a file so the secret isn't visible in the process list.
+- A crontab entry on the server calls it every 5 minutes (step 9 of server-admin's
+  `docs/school-store-move.md`). It reads the header from a private file, so the secret
+  isn't visible in the process list.
 - **Why not a `setInterval` inside the app** (legacy `server.js`, or Next's
   `instrumentation.ts`)? It is invisible, it starts twice under hot reload, and it
   can't be triggered by hand. A route handler is a pattern students already know from
